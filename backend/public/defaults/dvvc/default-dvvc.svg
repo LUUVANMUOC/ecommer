@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Đơn vị vận chuyển">
+  <defs>
+    <clipPath id="avatar-dvvc-clip">
+      <circle cx="64" cy="64" r="64" />
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="64" fill="#FFF4E5" />
+  <g clip-path="url(#avatar-dvvc-clip)">
+    <path d="M28 52h44v34H28z" fill="#F2A93B" />
+    <path d="M72 60h16l12 14v12H72z" fill="#D98A1F" />
+    <circle cx="46" cy="90" r="7" fill="#4A3B2A" />
+    <circle cx="88" cy="90" r="7" fill="#4A3B2A" />
+  </g>
+</svg>

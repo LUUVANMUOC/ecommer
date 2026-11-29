@@ -64,7 +64,11 @@ const AuthDVVCService = {
         }
 
         // Đường dẫn ảnh
-        const hinhanhPath = file ? `/uploads/dvvc/${file.filename}` : null;
+        // ✅ SỬA LỖI: donvivanchuyen.dvvc_hinhanh là NOT NULL. Không tải logo thì
+        // trước đây lưu null → lỗi thô "null value in column dvvc_hinhanh".
+        const hinhanhPath = file
+            ? `/uploads/dvvc/${file.filename}`
+            : '/uploads/dvvc/default-dvvc.svg';
 
         const newDVVCData = {
             dvvc_ma: newMa,

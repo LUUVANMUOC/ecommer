@@ -9,6 +9,25 @@ const GianHangAuthService = {
         const existingShop = await GianHangModel.findByEmail(data.gh_email);
         if (existingShop) throw new Error('Email này đã được đăng ký!');
 
+        // ✅ Kiểm tra dữ liệu bắt buộc (tránh lỗi thô NOT NULL của Postgres)
+        if (!data.gh_ten || !String(data.gh_ten).trim()) {
+            throw new Error('Vui lòng nhập tên gian hàng!');
+        }
+        if (!data.gh_email || !String(data.gh_email).trim()) {
+            throw new Error('Vui lòng nhập email!');
+        }
+        if (!data.password) {
+            throw new Error('Vui lòng nhập mật khẩu!');
+        }
+        // ✅ diachi.dc_mota và diachi.xa_ma đều là NOT NULL. Thiếu địa chỉ mà vẫn
+        // gọi API trực tiếp sẽ nhận lỗi thô "null value in column dc_mota".
+        if (!data.dc_mota || !String(data.dc_mota).trim()) {
+            throw new Error('Vui lòng nhập số nhà, tên đường của gian hàng!');
+        }
+        if (!data.xa_ma) {
+            throw new Error('Vui lòng chọn Phường / Xã của gian hàng!');
+        }
+
         // 2. Hash mật khẩu
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(data.password, salt);
@@ -22,11 +41,17 @@ const GianHangAuthService = {
         }
 
         // 4. Chuẩn bị dữ liệu
+        // ✅ SỬA LỖI: gianhang.gh_hinhanh và gianhang.gh_mota đều là NOT NULL.
+        // Trước đây shop đăng ký không chọn logo/mô tả sẽ nhận lỗi thô
+        // "null value in column gh_hinhanh violates not-null constraint".
         const shopData = {
             gh_ma: newMa,
             gh_ten: data.gh_ten,
-            gh_mota: data.gh_mota,
-            gh_hinhanh: data.gh_hinhanh, // Lấy từ upload file (nếu có)
+            gh_mota:
+                (data.gh_mota && String(data.gh_mota).trim()) ||
+                'Gian hàng chưa cập nhật mô tả.',
+            // Lấy từ upload file; không có thì dùng logo mặc định
+            gh_hinhanh: data.gh_hinhanh || '/uploads/shops/default-shop.svg',
             gh_email: data.gh_email,
             gh_hashpass: hashedPassword
         };

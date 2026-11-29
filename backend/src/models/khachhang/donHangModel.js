@@ -14,6 +14,10 @@ const DonHangModel = {
       const shopQuery = `
         SELECT 
           dts.dts_ma AS "DTS_Ma", dts.dts_tongtienhang AS "TongTienHang", dts.dts_tienvanchuyen AS "TienVanChuyen", dts.dts_tongtienkhachhangthanhtoan AS "TongThanhToan", gh.gh_ten AS "TenShop", gh.gh_hinhanh AS "HinhShop",
+          -- ✅ SỬA LỖI: bổ sung 2 khoản giảm giá để chi tiết đơn khớp được phép tính
+          dts.dts_tonggiamgiashop AS "TongGiamGiaShop",
+          dts.dts_tonggiamgiavanchuyen AS "TongGiamGiaVanChuyen",
+          dts.dts_tongtiengiamgia AS "TongTienGiamGia",
           (SELECT ttdh_ma FROM chitiettrangthaidonhang WHERE dts_ma = dts.dts_ma ORDER BY ctttdh_thoidiem DESC LIMIT 1) AS "TrangThaiHienTai",
           -- 🟢 Lấy thông tin Shipper giao đơn (LSP03)
           ttgh.shipper_ma AS "Shipper_Ma",
@@ -33,7 +37,11 @@ const DonHangModel = {
       
       for (let shop of shopRes.rows) {
         const itemQuery = `
-          SELECT sp.sp_ma AS "Sp_Ma", ctsp.ctsp_ma AS "Ctsp_Ma", sp.sp_ten AS "TenSanPham", ctsp.ctsp_ten AS "TenPhanLoai", ctsp.ctsp_gianban AS "GiaBan", ctdh.ctdh_soluong AS "SoLuong",
+          SELECT sp.sp_ma AS "Sp_Ma", ctsp.ctsp_ma AS "Ctsp_Ma", sp.sp_ten AS "TenSanPham", ctsp.ctsp_ten AS "TenPhanLoai",
+            -- ✅ SỬA LỖI: phải dùng giá ĐÃ CHỐT trong đơn (ctdh_dongia),
+            -- không dùng ctsp.ctsp_gianban (giá hiện tại, có thể đã đổi sau khi đặt).
+            ctdh.ctdh_dongia AS "GiaBan", ctdh.ctdh_soluong AS "SoLuong",
+            ctdh.ctdh_thanhtien AS "ThanhTien",
             (SELECT hasp_link FROM hinhanhsanpham WHERE ctsp_ma = ctsp.ctsp_ma ORDER BY hasp_laanhchinh DESC LIMIT 1) AS "Image",
             (SELECT row_to_json(dg) FROM danhgiasanpham dg WHERE dg.dts_ma = $1 AND dg.ctsp_ma = ctsp.ctsp_ma AND dg.kh_ma = $2) AS "DanhGia"
           FROM chitietdonhang ctdh JOIN chitietsanpham ctsp ON ctdh.ctsp_ma = ctsp.ctsp_ma JOIN sanpham sp ON ctsp.sp_ma = sp.sp_ma

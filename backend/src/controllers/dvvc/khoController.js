@@ -1,4 +1,5 @@
 const KhoModel = require('../../models/dvvc/khoModel');
+const KhoService = require('../../services/dvvc/khoService');
 
 const KhoController = {
     getAll: async (req, res) => {
@@ -19,7 +20,10 @@ const KhoController = {
                 Xa_Ma: req.body.Xa_Ma,
                 Kho_HinhAnh: req.file ? `/uploads/kho/${req.file.filename}` : ""
             };
-            const result = await KhoModel.createKho(dvvc_ma, data);
+            // ✅ SỬA LỖI: trước đây gọi thẳng KhoModel.createKho nên bỏ qua
+            // KhoService (nơi sinh + hash mật khẩu) → kho_hashpass = NULL,
+            // tài khoản kho vĩnh viễn không đăng nhập được.
+            const result = await KhoService.create(dvvc_ma, data);
             res.status(201).json(result);
         } catch (error) { res.status(400).json({ message: error.message }); }
     },

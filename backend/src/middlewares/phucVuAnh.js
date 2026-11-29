@@ -9,6 +9,29 @@ const storage = require('../config/supabaseStorage');
 
 const THU_MUC_GOC = path.resolve(__dirname, '../../public/uploads');
 
+// ✅ ẢNH MẶC ĐỊNH: backend/public/uploads/ bị .gitignore bỏ qua, nên các file
+// placeholder đặt trong đó sẽ KHÔNG được commit và biến mất khi deploy.
+// Vì vậy bản gốc nằm ở backend/public/defaults/ (được commit) và được phục vụ
+// dự phòng khi /uploads/<đường dẫn> không có trên đĩa lẫn Supabase.
+const THU_MUC_MAC_DINH = path.resolve(__dirname, '../../public/defaults');
+
+const timAnhMacDinh = (tuongDoi) => {
+  const tuyetDoi = path.resolve(THU_MUC_MAC_DINH, tuongDoi);
+  if (
+    tuyetDoi !== THU_MUC_MAC_DINH &&
+    !tuyetDoi.startsWith(THU_MUC_MAC_DINH + path.sep)
+  ) {
+    return null;
+  }
+  try {
+    const tt = fs.statSync(tuyetDoi);
+    if (tt.isFile() && tt.size > 0) return tuyetDoi;
+  } catch (_) {
+    /* không có ảnh mặc định */
+  }
+  return null;
+};
+
 // Không bao giờ phục vụ các định dạng có thể chạy script từ origin của mình
 const DUOI_CHAN = new Set([
   '.html',
@@ -64,6 +87,18 @@ const phucVuAnh = (req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'public, max-age=604800');
     return res.sendFile(tuyetDoi, { etag: true, lastModified: true }, (err) => {
+      if (err && !res.headersSent) next();
+    });
+  }
+
+  // ✅ Ảnh mặc định đã commit trong backend/public/defaults được ưu tiên trước
+  // Supabase: các file placeholder này không bao giờ được upload lên Supabase,
+  // nên nếu redirect trước sẽ dẫn tới ảnh 404.
+  const macDinh = timAnhMacDinh(tuongDoi);
+  if (macDinh) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    return res.sendFile(macDinh, { etag: true, lastModified: true }, (err) => {
       if (err && !res.headersSent) next();
     });
   }

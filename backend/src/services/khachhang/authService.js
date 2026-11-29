@@ -32,6 +32,18 @@ const AuthKhachHangService = {
     const existing = await KhachHangModel.findByEmail(data.email);
     if (existing) throw new Error('Email này đã được sử dụng!');
 
+    // ✅ Kiểm tra dữ liệu bắt buộc trước khi chạm Database
+    // (tránh trả về lỗi thô kiểu "null value in column ... violates not-null constraint")
+    if (!data.ten || !String(data.ten).trim()) {
+      throw new Error('Vui lòng nhập họ và tên!');
+    }
+    if (!data.sdt || !String(data.sdt).trim()) {
+      throw new Error('Vui lòng nhập số điện thoại!');
+    }
+    if (!data.ngaysinh) {
+      throw new Error('Vui lòng chọn ngày sinh!');
+    }
+
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(data.password, salt);
 
@@ -42,8 +54,12 @@ const AuthKhachHangService = {
       newMa = 'KH' + num.toString().padStart(3, '0');
     }
 
-    // Không có ảnh đăng ký thì lưu null để frontend dùng avatar mặc định theo vai trò
-    let avatarPath = file ? `/uploads/avatars/${file.filename}` : null;
+    // ✅ SỬA LỖI: khachhang.kh_avatar là NOT NULL trong DB, nên khi khách không
+    // tải ảnh (UI ghi "không bắt buộc") ta dùng ảnh mặc định thay vì null.
+    // Frontend vẫn hiển thị silhouette theo vai trò nếu file này không tồn tại.
+    const avatarPath = file
+      ? `/uploads/avatars/${file.filename}`
+      : '/uploads/avatars/default-customer.svg';
 
     const newKH = {
       kh_ma: newMa,

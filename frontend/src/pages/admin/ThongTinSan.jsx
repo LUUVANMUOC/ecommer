@@ -19,7 +19,7 @@ const EMPTY_BANK_FORM = {
 };
 
 const ThongTinSan = () => {
-  const { user } = useContext(AuthContext);
+  const { user, loading: authLoading } = useContext(AuthContext);
 
   // Lấy đúng key STMDT_Ma từ AuthContext (đã đồng bộ với Backend)
   const STMDT_Ma = user?.STMDT_Ma || user?.stmdt_ma || user?.id;
@@ -58,10 +58,15 @@ const ThongTinSan = () => {
   };
 
   const fetchData = useCallback(async () => {
-    // SỬA LỖI KẸT TRANG: Nếu không có mã sàn, tắt loading ngay
+    // ✅ SỬA LỖI: AuthContext khôi phục user từ localStorage sau khi mount, nên
+    // lần chạy đầu STMDT_Ma còn undefined. Trước đây code log lỗi và bỏ qua
+    // luôn (không tải lại) nên trang không có dữ liệu + log lỗi giả mỗi lần mở.
+    // Giờ chờ khôi phục xong mới kiểm tra.
+    if (authLoading) return;
+
     if (!STMDT_Ma) {
       setLoading(false);
-      console.error("LỖI: Không tìm thấy STMDT_Ma trong AuthContext!");
+      console.warn("Chưa xác định được STMDT_Ma (chưa đăng nhập admin).");
       return;
     }
 
@@ -107,7 +112,7 @@ const ThongTinSan = () => {
     } finally {
       setLoading(false);
     }
-  }, [STMDT_Ma]);
+  }, [STMDT_Ma, authLoading]);
 
   useEffect(() => {
     fetchData();

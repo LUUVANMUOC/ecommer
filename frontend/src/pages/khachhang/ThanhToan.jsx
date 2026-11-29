@@ -35,7 +35,33 @@ const ThanhToan = () => {
     message: "",
     type: "success",
   });
-  const checkoutItems = location.state?.checkoutItems || [];
+  // ✅ SỬA LỖI: `location.state` bị mất khi F5, trước đây trang thanh toán sẽ
+  // đá thẳng về giỏ hàng. Giờ lưu tạm các món đang thanh toán vào sessionStorage
+  // để F5 không mất đơn đang thanh toán dở.
+  const CHECKOUT_STORAGE_KEY = "checkoutItems";
+
+  const checkoutItems = useMemo(() => {
+    if (location.state?.checkoutItems?.length) return location.state.checkoutItems;
+    try {
+      const raw = sessionStorage.getItem(CHECKOUT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }, [location.state]);
+
+  useEffect(() => {
+    try {
+      if (checkoutItems.length > 0) {
+        sessionStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(checkoutItems));
+      } else {
+        sessionStorage.removeItem(CHECKOUT_STORAGE_KEY);
+      }
+    } catch (_) {
+      /* sessionStorage có thể bị chặn ở chế độ riêng tư — bỏ qua */
+    }
+  }, [checkoutItems]);
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
@@ -374,6 +400,12 @@ const ThanhToan = () => {
       const res = await axiosClient.post("/khach-hang/dat-hang", orderPayload);
       const data = res.data || {};
       showToast("Đặt hàng thành công!", "success");
+      // Đơn đã đặt xong → xoá bản lưu tạm để lần vào thanh toán sau không dùng lại
+      try {
+        sessionStorage.removeItem(CHECKOUT_STORAGE_KEY);
+      } catch (_) {
+        /* bỏ qua */
+      }
 
       // ✅ Chuyển sang trang xác nhận (giữ nguyên phiên đăng nhập),
       //    mang theo danh sách shop + dts_ma để đánh giá ngay

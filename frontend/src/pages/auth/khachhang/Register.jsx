@@ -182,9 +182,10 @@ const KhachHangRegister = () => {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <AuthField label="Ngày sinh" icon="cake">
+            <AuthField label="Ngày sinh" icon="cake" required>
               <input
                 type="date"
+                required
                 value={formData.ngaysinh}
                 onChange={(e) =>
                   setFormData({ ...formData, ngaysinh: e.target.value })

@@ -1,5 +1,5 @@
 // src/routes/KhachHangRoutes.jsx
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import GioHang from "../pages/khachhang/GioHang";
 import ThongTinCaNhan from "../pages/khachhang/ThongTinCaNhan"; // ✅ Thêm import này
@@ -9,6 +9,7 @@ import DatHangThanhCong from "../pages/khachhang/DatHangThanhCong"; // ✅ MỚI
 import HopThuKhachHang from "../pages/khachhang/HopThuKhachHang";
 import SuCoPage from "../pages/suco/SuCoPage";
 import ChiTietSuCoPage from "../pages/suco/ChiTietSuCoPage";
+import NotFound from "../pages/NotFound";
 const KhachHangRoutes = () => {
   return (
     <Routes>
@@ -33,6 +34,23 @@ const KhachHangRoutes = () => {
           }
         />
       </Route>
+
+      {/*
+        ✅ SỬA LỖI: trước đây các đường dẫn dưới /khach-hang/* không khai báo
+        (ví dụ /khach-hang/theo-doi-don-hang) sẽ render ra trang trắng.
+        - "theo-doi-don-hang" được trỏ về tab đơn hàng của trang thông tin cá nhân.
+        - Mọi đường dẫn lạ còn lại hiển thị trang 404 thay vì màn hình trắng.
+      */}
+      <Route
+        path="theo-doi-don-hang"
+        element={
+          <Navigate
+            to="/khach-hang/thong-tin-ca-nhan?tab=don-hang"
+            replace
+          />
+        }
+      />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 };

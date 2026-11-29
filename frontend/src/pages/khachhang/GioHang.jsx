@@ -10,7 +10,7 @@ import Avatar from "../../components/common/Avatar";
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
 
 const GioHang = () => {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logout, loading: authLoading } = useContext(AuthContext);
   const navigate = useNavigate();
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,9 +40,17 @@ const GioHang = () => {
   };
 
   useEffect(() => {
-    if (!user) navigate("/khach-hang/login");
-    else fetchCart();
-  }, [user]);
+    // ✅ SỬA LỖI F5: AuthContext khôi phục user từ localStorage trong useEffect
+    // nên ở lần render đầu tiên user vẫn là null. Trước đây code điều hướng
+    // sang /login ngay → F5 trang giỏ hàng bị đá ra ngoài dù đã đăng nhập.
+    // Giờ chờ AuthContext đọc xong (authLoading === false) rồi mới quyết định.
+    if (authLoading) return;
+    if (!user) {
+      navigate("/khach-hang/login", { replace: true });
+      return;
+    }
+    fetchCart();
+  }, [user, authLoading]);
 
   const groupedCart = useMemo(() => {
     return cartItems.reduce((acc, item) => {

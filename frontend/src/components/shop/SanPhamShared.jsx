@@ -828,8 +828,19 @@ export const SanPhamFormDrawer = ({
 
 export const loadProductOptions = async (shopId) => {
   const [resB, resC] = await Promise.all([
-    thuongHieuService.getByShop(shopId),
+    // ✅ SỬA LỖI: getByShop chỉ trả về thương hiệu ĐÃ dùng trong sản phẩm của shop
+    // → shop mới toanh luôn thấy dropdown "Thương hiệu" rỗng và không thể chọn.
+    // Nếu shop chưa có thương hiệu riêng, fallback sang danh sách thương hiệu
+    // toàn sàn để shop vẫn chọn được khi tạo sản phẩm đầu tiên.
+    thuongHieuService
+      .getByShop(shopId)
+      .then((res) =>
+        res.data && res.data.length > 0
+          ? res
+          : thuongHieuService.getAll().catch(() => res),
+      )
+      .catch(() => thuongHieuService.getAll()),
     danhMucSanPhamService.getByGianHang(shopId),
   ]);
-  return { brands: resB.data, categories: resC.data };
+  return { brands: resB.data || [], categories: resC.data || [] };
 };

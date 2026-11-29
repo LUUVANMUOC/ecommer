@@ -350,10 +350,65 @@ const SanPhamModel = {
     },
 
     // 6. Xóa sản phẩm
+    // ✅ SỬA LỖI: trước đây chỉ chạy "DELETE FROM sanpham", nên khi sản phẩm đã
+    // được duyệt (có dòng trong chitiettrangthaisanpham) hoặc đã có ảnh/giá gốc,
+    // Postgres chặn bằng FK và shop rơi vào ngõ cụt: xoá sản phẩm không được,
+    // mà xoá phân loại cuối cùng cũng không được.
+    // Giờ dọn toàn bộ bảng con trong 1 transaction, và báo lỗi thân thiện nếu
+    // sản phẩm đã phát sinh đơn hàng / đánh giá (dữ liệu phải giữ lại).
     delete: async (id) => {
-        const query = 'DELETE FROM sanpham WHERE sp_ma = $1 RETURNING *';
-        const result = await pool.query(query, [id]);
-        return result.rows[0];
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+
+            const ctspRes = await client.query(
+                'SELECT ctsp_ma FROM chitietsanpham WHERE sp_ma = $1',
+                [id]
+            );
+            const ctspMas = ctspRes.rows.map((r) => r.ctsp_ma);
+
+            if (ctspMas.length > 0) {
+                // Chặn xoá nếu đã phát sinh dữ liệu giao dịch (không được xoá lịch sử)
+                const usedRes = await client.query(
+                    `SELECT
+                        (SELECT COUNT(*) FROM chitietdonhang WHERE ctsp_ma = ANY($1::text[])) AS so_don,
+                        (SELECT COUNT(*) FROM danhgiasanpham WHERE ctsp_ma = ANY($1::text[])) AS so_danhgia`,
+                    [ctspMas]
+                );
+                const used = usedRes.rows[0];
+                if (Number(used.so_don) > 0 || Number(used.so_danhgia) > 0) {
+                    // catch bên dưới sẽ ROLLBACK
+                    throw new Error(
+                        'Không thể xóa sản phẩm vì đã phát sinh đơn hàng hoặc đánh giá. ' +
+                        'Bạn chỉ có thể ngừng bán sản phẩm này.'
+                    );
+                }
+
+                // Dọn các bảng con không có ON DELETE CASCADE
+                await client.query('DELETE FROM chitiettrangthaisanpham WHERE ctsp_ma = ANY($1::text[])', [ctspMas]);
+                await client.query('DELETE FROM hinhanhsanpham WHERE ctsp_ma = ANY($1::text[])', [ctspMas]);
+
+                // Các bảng con có CASCADE nhưng xoá tường minh cho chắc chắn
+                await client.query('DELETE FROM giabangoc WHERE ctsp_ma = ANY($1::text[])', [ctspMas]);
+                await client.query('DELETE FROM giatrithuoctinh WHERE ctsp_ma = ANY($1::text[])', [ctspMas]);
+                await client.query('DELETE FROM chitietgiohang WHERE ctsp_ma = ANY($1::text[])', [ctspMas]);
+                await client.query('DELETE FROM chitietlichsutimkiem WHERE ctsp_ma = ANY($1::text[])', [ctspMas]);
+                await client.query('DELETE FROM sanphamyeuthich WHERE ctsp_ma = ANY($1::text[])', [ctspMas]);
+
+                await client.query('DELETE FROM chitietsanpham WHERE sp_ma = $1', [id]);
+            }
+
+            const query = 'DELETE FROM sanpham WHERE sp_ma = $1 RETURNING *';
+            const result = await client.query(query, [id]);
+
+            await client.query('COMMIT');
+            return result.rows[0];
+        } catch (error) {
+            await client.query('ROLLBACK').catch(() => {});
+            throw error;
+        } finally {
+            client.release();
+        }
     },
 };
 

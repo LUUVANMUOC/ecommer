@@ -943,10 +943,27 @@ const ThongTinCaNhan = () => {
                                 </div>
 
                                 <div className="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2 text-sm">
+                                  {/*
+                                    ✅ SỬA LỖI HIỂN THỊ: dts_tongtienhang lưu giá GỐC
+                                    (chưa gồm phí sàn), trong khi dòng sản phẩm và
+                                    dts_tongtienkhachhangthanhtoan tính theo giá khách trả.
+                                    Vì vậy trước đây "Tiền hàng - Giảm giá + Ship"
+                                    không bao giờ khớp với "Tổng thanh toán Shop".
+                                    Giờ tính "Tiền hàng" từ chính các dòng sản phẩm
+                                    để phép cộng luôn khớp.
+                                  */}
                                   <div className="flex justify-between text-[#64748B]">
                                     <span>Tiền hàng:</span>
                                     <span>
-                                      {formatVND(shop.TongTienHang || 0)}
+                                      {formatVND(
+                                        shop.items.reduce(
+                                          (sum, i) =>
+                                            sum +
+                                            Number(i.GiaBan || 0) *
+                                              Number(i.SoLuong || 0),
+                                          0,
+                                        ),
+                                      )}
                                     </span>
                                   </div>
                                   {shop.TongGiamGiaShop > 0 && (
@@ -960,7 +977,16 @@ const ThongTinCaNhan = () => {
                                   <div className="flex justify-between text-[#64748B]">
                                     <span>Phí vận chuyển:</span>
                                     <span>
-                                      {formatVND(shop.TienVanChuyen || 0)}
+                                      {/*
+                                        dts_tienvanchuyen đã là phí SAU giảm giá
+                                        → hiển thị phí gốc = phí + mức giảm,
+                                        để dòng "Giảm giá Vận chuyển" bên dưới
+                                        không bị trừ hai lần.
+                                      */}
+                                      {formatVND(
+                                        Number(shop.TienVanChuyen || 0) +
+                                          Number(shop.TongGiamGiaVanChuyen || 0),
+                                      )}
                                     </span>
                                   </div>
                                   {shop.TongGiamGiaVanChuyen > 0 && (

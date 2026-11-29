@@ -72,7 +72,9 @@ const NganhHangModel = {
             const result = await pool.query(query, [
                 newMa,
                 nh_ten,
-                nh_mota || null,
+                // ✅ SỬA LỖI: cột nh_mota là NOT NULL. Trước đây để trống mô tả
+                // sẽ lưu null → Postgres báo "null value in column nh_mota".
+                nh_mota || '',
                 finalParent,
                 nh_hinhanh || null
             ]);
@@ -102,7 +104,8 @@ const NganhHangModel = {
             `;
             const result = await pool.query(query, [
                 nh_ten,
-                nh_mota || null,
+                // ✅ SỬA LỖI: nh_mota NOT NULL — không cho phép null khi cập nhật
+                nh_mota || '',
                 nh_hinhanh || null,
                 id
             ]);
