@@ -531,7 +531,7 @@ const ChiTietPhieuKho = () => {
               Sản phẩm ({data.items.length})
             </h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-card w-full text-sm">
                 <thead>
                   <tr className="bg-[#F8FAFC] text-[#64748B] text-xs">
                     <th className="p-3 text-left font-semibold">Sản phẩm</th>

@@ -891,7 +891,7 @@ const ThongKeDoanhThu = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1120px] border-collapse">
+                <table className="table-card w-full min-w-[1120px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Danh mục</th>
@@ -1056,7 +1056,7 @@ const ThongKeDoanhThu = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1120px] border-collapse">
+                <table className="table-card w-full min-w-[1120px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Thương hiệu</th>
@@ -1251,7 +1251,7 @@ const ThongKeDoanhThu = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1180px] border-collapse">
+                <table className="table-card w-full min-w-[1180px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Sản phẩm</th>

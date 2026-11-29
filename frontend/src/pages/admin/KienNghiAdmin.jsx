@@ -55,7 +55,7 @@ const KienNghiAdmin = () => {
         <h2 className="text-xl font-bold text-[#14201C] mb-4">
           Quản lý Kiến nghị Gian hàng
         </h2>
-        <table className="w-full text-left border-collapse">
+        <table className="table-card w-full text-left border-collapse">
           <thead>
             <tr className="border-b-2 border-gray-200 text-gray-500 text-sm">
               <th className="py-3 px-2">Mã KN</th>

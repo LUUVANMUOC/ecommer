@@ -37,7 +37,7 @@ export const OrderList = ({ state, title, onPage }) => {
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse text-left">
+          <table className="table-card w-full min-w-[980px] border-collapse text-left">
             <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
               <tr>
                 <th className={TH}>Mã đơn</th>
@@ -161,7 +161,7 @@ export const PhieuDetail = ({ state }) => {
             </p>
           ) : (
             <div className="max-h-[360px] overflow-auto rounded-lg border border-slate-200">
-              <table className="w-full min-w-[620px] border-collapse text-left">
+              <table className="table-card w-full min-w-[620px] border-collapse text-left">
                 <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
                   <tr>
                     <th className={TH}>Mã đơn</th>
@@ -313,7 +313,7 @@ export const KhoTable = ({
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1320px] border-collapse">
+        <table className="table-card w-full min-w-[1320px] border-collapse">
           <thead className="border-b border-slate-200 bg-slate-50">
             <tr>
               <th className={TH}>Kho</th>
@@ -496,7 +496,7 @@ export const ShipperTable = ({
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1120px] border-collapse">
+        <table className="table-card w-full min-w-[1120px] border-collapse">
           <thead className="border-b border-slate-200 bg-slate-50">
             <tr>
               <th className={TH}>Shipper</th>

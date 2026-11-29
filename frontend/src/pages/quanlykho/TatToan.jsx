@@ -477,7 +477,7 @@ const TatToan = () => {
 
             {/* Bảng đơn hàng cần tất toán */}
             <div className="overflow-x-auto border rounded-xl mb-6">
-              <table className="w-full text-left text-sm">
+              <table className="table-card w-full text-left text-sm">
                 <thead className="bg-gray-50 border-b">
                   <tr>
                     <th className="p-3 w-12 text-center">
@@ -755,7 +755,7 @@ const TatToan = () => {
           ) : (
             <>
               <div className="overflow-x-auto border rounded-xl mb-4">
-                <table className="w-full text-left text-sm">
+                <table className="table-card w-full text-left text-sm">
                   <thead className="bg-gray-50 border-b">
                     <tr>
                       <th className="p-3 font-semibold text-gray-600">
@@ -1124,7 +1124,7 @@ const TatToan = () => {
                     {selectedPhieuDetail.ds_don?.length || 0})
                   </h4>
                   <div className="overflow-x-auto border rounded-xl max-h-60">
-                    <table className="w-full text-left text-xs">
+                    <table className="table-card w-full text-left text-xs">
                       <thead className="bg-gray-50 border-b sticky top-0">
                         <tr>
                           <th className="p-2.5 font-semibold text-gray-600">

@@ -46,7 +46,7 @@ const QuanLyPhiVanChuyen = () => {
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6">
-        <table className="w-full text-left text-sm">
+        <table className="table-card w-full text-left text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>
               <th className="p-4 font-semibold text-gray-600">Mã Đơn</th>

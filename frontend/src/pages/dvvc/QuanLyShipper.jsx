@@ -337,7 +337,7 @@ const QuanLyShipper = () => {
       {/* BẢNG DANH SÁCH */}
       <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[800px]">
+          <table className="table-card w-full text-left border-collapse min-w-[800px]">
             <thead>
               <tr className="bg-[#F8FAFC] text-[#64748B] text-sm border-b border-[#E2E8F0]">
                 <th className="p-4 font-semibold w-28">Mã</th>

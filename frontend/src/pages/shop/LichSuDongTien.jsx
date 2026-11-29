@@ -780,7 +780,7 @@ const LichSuDongTien = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+            <table className="table-card w-full min-w-[900px] border-collapse text-left text-sm">
               <thead className="border-b border-slate-200 bg-gray-50">
                 <tr>
                   <th className={TH}>Kỳ</th>
@@ -837,7 +837,7 @@ const LichSuDongTien = () => {
                         <tr className="bg-slate-50/70">
                           <td colSpan={8} className="px-4 pb-4">
                             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                              <table className="w-full text-left text-sm">
+                              <table className="table-card w-full text-left text-sm">
                                 <thead className="border-b border-slate-200 bg-slate-50">
                                   <tr>
                                     <th className={TH}>Mã đơn</th>

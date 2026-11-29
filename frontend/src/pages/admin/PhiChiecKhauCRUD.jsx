@@ -362,7 +362,7 @@ const PhiChiecKhauCRUD = () => {
 
       <section className="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
+          <table className="table-card w-full text-left border-collapse min-w-[1000px]">
             <thead>
               <tr className="bg-[#1e3a5f] text-white">
                 <th className="px-4 py-3 border border-[#2a4b73] font-semibold text-center w-[22%]">

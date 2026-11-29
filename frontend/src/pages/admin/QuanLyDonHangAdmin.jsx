@@ -216,7 +216,7 @@ const QuanLyDonHangAdmin = () => {
       {/* BẢNG DANH SÁCH */}
       <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
+          <table className="table-card w-full text-left border-collapse min-w-[1000px]">
             <thead>
               <tr className="bg-gray-50 text-[#64748B] text-sm border-b border-[#E2E8F0]">
                 <th className="p-4 font-semibold">Mã Đơn</th>

@@ -268,7 +268,7 @@ const QuanLyDonHang = () => {
             </div>
           )}
 
-          <table className="w-full text-left border-collapse">
+          <table className="table-card w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 text-[#64748B] text-sm border-b border-[#E2E8F0]">
                 <th className="p-4 w-12">

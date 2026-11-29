@@ -58,7 +58,7 @@ const LichSuThanhToanVanChuyen = () => {
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-6">
-        <table className="w-full text-left text-sm">
+        <table className="table-card w-full text-left text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>
               <th className="p-4 font-semibold text-gray-600">Mã Phiếu</th>
@@ -116,7 +116,7 @@ const LichSuThanhToanVanChuyen = () => {
                     <tr>
                       <td colSpan="5" className="p-0 bg-gray-50 border-b">
                         <div className="p-4">
-                          <table className="w-full text-xs bg-white border rounded-lg overflow-hidden">
+                          <table className="table-card w-full text-xs bg-white border rounded-lg overflow-hidden">
                             <thead className="bg-gray-100 border-b">
                               <tr>
                                 <th className="p-2 text-left">Mã Đơn Hàng</th>

@@ -123,8 +123,8 @@ const SiteHeader = ({
           </span>
         </span>
       )}
-      <span className="leading-tight">
-        <span className="block text-xl font-bold text-[#2563EB]">
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-base font-bold text-[#2563EB] sm:text-xl">
           {caiDat.cds_ten_hien_thi || "CT255 Shop"}
         </span>
         {caiDat.cds_khau_hieu && (
@@ -189,13 +189,13 @@ const SiteHeader = ({
   ) : null;
 
   const utilitiesNode = showUtilities ? (
-    <div className="flex items-center gap-4 text-sm font-semibold">
+    <div className="flex min-w-0 items-center gap-2 sm:gap-4 text-sm font-semibold">
       {user && !editable && <NotificationBell />}
       <SafeLink
         to="/khach-hang/gio-hang"
         editable={editable}
         title={editable ? "Giỏ hàng (chỉ xem trước)" : "Giỏ hàng"}
-        className="relative text-[#334155] hover:text-[#2563EB]"
+        className="relative shrink-0 text-[#334155] hover:text-[#2563EB]"
       >
         <span className="material-symbols-outlined text-[24px]">
           shopping_cart
@@ -208,13 +208,13 @@ const SiteHeader = ({
       </SafeLink>
 
       {user ? (
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <SafeLink
             to="/khach-hang/thong-tin-ca-nhan"
             editable={editable}
-            className="flex items-center gap-2 rounded-full px-3 py-1.5 hover:bg-[#F8FAFC]"
+            className="flex min-w-0 items-center gap-2 rounded-full px-1 py-1.5 hover:bg-[#F8FAFC] sm:px-3"
           >
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E2E8F0] bg-[#F8FAFC]">
               <Avatar
                 src={user.kh_avatar}
                 role="khachhang"
@@ -222,34 +222,39 @@ const SiteHeader = ({
                 className="h-full w-full object-cover"
               />
             </div>
-            <span className="hidden text-[#334155] sm:block">
+            <span className="hidden truncate text-[#334155] sm:block">
               {user.kh_ten}
             </span>
           </SafeLink>
           {editable ? (
-            <span className="text-[#DC2626]">Đăng xuất</span>
+            <span className="shrink-0 text-[#DC2626]">Đăng xuất</span>
           ) : (
             <button
               onClick={onLogout}
-              className="text-[#DC2626] hover:underline"
+              title="Đăng xuất"
+              aria-label="Đăng xuất"
+              className="shrink-0 text-[#DC2626] hover:underline"
             >
-              Đăng xuất
+              <span className="hidden sm:inline">Đăng xuất</span>
+              <span className="material-symbols-outlined text-[22px] sm:hidden">
+                logout
+              </span>
             </button>
           )}
         </div>
       ) : (
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <SafeLink
             to="/dang-nhap"
             editable={editable}
-            className="text-[#334155] hover:text-[#2563EB]"
+            className="hidden whitespace-nowrap text-[#334155] hover:text-[#2563EB] sm:inline"
           >
             Đăng nhập
           </SafeLink>
           <SafeLink
             to="/dang-nhap"
             editable={editable}
-            className="rounded-full bg-[#2563EB] px-5 py-2 text-white hover:bg-[#1D4ED8]"
+            className="whitespace-nowrap rounded-full bg-[#2563EB] px-3 py-2 text-white hover:bg-[#1D4ED8] sm:px-5"
           >
             Đăng ký
           </SafeLink>
@@ -264,13 +269,13 @@ const SiteHeader = ({
         sticky ? "sticky top-0" : ""
       } z-30 w-full border-b border-[#E2E8F0] bg-white/95 backdrop-blur`}
     >
-      <div className="mx-auto max-w-7xl px-6">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6">
         {logoCentered ? (
           <>
-            <div className="grid grid-cols-3 items-center gap-3 py-3">
-              <div className="justify-self-start">{hotlineSmall}</div>
-              <div className="justify-self-center">{logoNode}</div>
-              <div className="justify-self-end">{utilitiesNode}</div>
+            <div className="grid grid-cols-3 items-center gap-2 py-3 sm:gap-3">
+              <div className="min-w-0 justify-self-start">{hotlineSmall}</div>
+              <div className="min-w-0 justify-self-center">{logoNode}</div>
+              <div className="min-w-0 justify-self-end">{utilitiesNode}</div>
             </div>
             {search && (
               <div className="pb-3">
@@ -280,7 +285,7 @@ const SiteHeader = ({
           </>
         ) : (
           <>
-            <div className="flex items-center gap-4 py-3">
+            <div className="flex items-center gap-2 py-3 sm:gap-4">
               {logoNode}
 
               {search && (
@@ -289,7 +294,7 @@ const SiteHeader = ({
                 </div>
               )}
 
-              <div className="ml-auto flex items-center gap-4">
+              <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-4">
                 {hotlineNode}
                 {utilitiesNode}
               </div>

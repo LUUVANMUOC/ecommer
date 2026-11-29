@@ -388,7 +388,7 @@ const PhiChiecKhauShop = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-left">
+            <table className="table-card w-full min-w-[760px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-sm text-[#64748B]">
                   <th className="p-4 font-semibold">Ngành hàng</th>
@@ -477,7 +477,7 @@ const PhiChiecKhauShop = () => {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] border-collapse text-left">
+            <table className="table-card w-full min-w-[860px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-sm text-[#64748B]">
                   <th className="p-4 font-semibold">Thời gian</th>

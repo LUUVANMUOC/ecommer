@@ -73,7 +73,7 @@ export const SanChuaChuyenTab = ({
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse">
+            <table className="table-card w-full min-w-[760px] border-collapse">
               <thead className="border-b border-slate-200 bg-slate-50">
                 <tr>
                   <th className={TH}>Mã phiếu</th>
@@ -148,7 +148,7 @@ export const SanChuaChuyenTab = ({
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px] border-collapse">
+            <table className="table-card w-full min-w-[920px] border-collapse">
               <thead className="border-b border-slate-200 bg-slate-50">
                 <tr>
                   <th className={TH}>Mã đơn</th>
@@ -227,7 +227,7 @@ export const SanDaChuyenTab = ({
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] border-collapse">
+          <table className="table-card w-full min-w-[980px] border-collapse">
             <thead className="border-b border-slate-200 bg-slate-50">
               <tr>
                 <th className={TH}>Mã phiếu</th>

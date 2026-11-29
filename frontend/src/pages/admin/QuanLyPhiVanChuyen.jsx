@@ -906,7 +906,7 @@ const QuanLyPhiVanChuyen = () => {
                     </div>
 
                     <div className="overflow-x-auto">
-                      <table className="w-full min-w-[1180px] border-collapse">
+                      <table className="table-card w-full min-w-[1180px] border-collapse">
                         <thead className="border-b border-slate-200 bg-slate-50">
                           <tr>
                             <th className={TH}>Kho</th>
@@ -1079,7 +1079,7 @@ const QuanLyPhiVanChuyen = () => {
                   <EmptyState />
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[1040px] border-collapse">
+                    <table className="table-card w-full min-w-[1040px] border-collapse">
                       <thead className="border-b border-slate-200 bg-slate-50">
                         <tr>
                           <th className={TH}>
@@ -1240,7 +1240,7 @@ const QuanLyPhiVanChuyen = () => {
                   <EmptyState />
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[1120px] border-collapse">
+                    <table className="table-card w-full min-w-[1120px] border-collapse">
                       <thead className="border-b border-slate-200 bg-slate-50">
                         <tr>
                           <th className={TH}>Mã phiếu</th>
@@ -1358,7 +1358,7 @@ const QuanLyPhiVanChuyen = () => {
                   <EmptyState />
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[900px] border-collapse">
+                    <table className="table-card w-full min-w-[900px] border-collapse">
                       <thead className="border-b border-slate-200 bg-slate-50">
                         <tr>
                           <th className={TH}>ĐVVC</th>
@@ -1434,7 +1434,7 @@ const QuanLyPhiVanChuyen = () => {
                   <EmptyState />
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[1100px] border-collapse">
+                    <table className="table-card w-full min-w-[1100px] border-collapse">
                       <thead className="border-b border-slate-200 bg-slate-50">
                         <tr>
                           <th className={TH}>Mã đơn</th>

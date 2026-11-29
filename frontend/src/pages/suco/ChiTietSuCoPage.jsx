@@ -267,7 +267,7 @@ const ChiTietSuCoPage = ({ vaiTro, basePath }) => {
 
           {!!trach_nhiem.length && (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-card w-full text-sm">
                 <thead>
                   <tr className="text-left text-gray-500 border-b border-gray-100">
                     <th className="py-1.5">Bên</th>

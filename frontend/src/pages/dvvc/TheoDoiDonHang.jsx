@@ -243,7 +243,7 @@ const TheoDoiDonHangDVVC = () => {
       {/* BẢNG DANH SÁCH (Giữ nguyên) */}
       <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left min-w-[900px]">
+          <table className="table-card w-full text-left min-w-[900px]">
             <thead>
               <tr className="bg-[#F8FAFC] text-[#64748B] text-sm border-b border-[#E2E8F0]">
                 <th className="p-4 font-semibold">Mã Đơn</th>

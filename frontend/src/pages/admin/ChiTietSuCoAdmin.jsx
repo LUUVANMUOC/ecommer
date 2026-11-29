@@ -378,7 +378,7 @@ const ChiTietSuCoAdmin = () => {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-card w-full text-sm">
                 <thead>
                   <tr className="text-left text-gray-500 border-b border-gray-100">
                     <th className="py-1.5">Bên</th>
@@ -438,7 +438,7 @@ const ChiTietSuCoAdmin = () => {
 
       {!!trach_nhiem.length && (
         <Khoi title="Trách nhiệm đã quy">
-          <table className="w-full text-sm">
+          <table className="table-card w-full text-sm">
             <thead>
               <tr className="text-left text-gray-500 border-b border-gray-100">
                 <th className="py-1.5">Bên</th>

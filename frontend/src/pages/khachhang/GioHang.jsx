@@ -330,10 +330,10 @@ const GioHang = () => {
       </div>
 
       {/* STICKY BOTTOM BAR */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.05)] border-t border-[#E2E8F0] z-40">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-6 text-sm font-medium">
-            <label className="flex items-center gap-3 cursor-pointer text-[#334155]">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E2E8F0] bg-white/95 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:px-6 md:flex-row md:items-center md:justify-between md:py-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium">
+            <label className="flex cursor-pointer items-center gap-2.5 text-[#334155] sm:gap-3">
               <input
                 type="checkbox"
                 checked={
@@ -341,31 +341,31 @@ const GioHang = () => {
                   selectedItems.length === cartItems.length
                 }
                 onChange={handleSelectAll}
-                className="w-5 h-5 accent-[#2563EB] rounded"
+                className="h-5 w-5 rounded accent-[#2563EB]"
               />
               Chọn Tất Cả ({cartItems.length})
             </label>
             {/* ✅ Gắn sự kiện onClick cho nút xóa */}
             <button
               onClick={handleRemoveSelected}
-              className="hover:text-[#DC2626] transition-colors"
+              className="text-[13px] transition-colors hover:text-[#DC2626] sm:text-sm"
             >
               Xóa Mục Đã Chọn
             </button>
           </div>
 
-          <div className="flex items-center gap-6">
-            <div className="text-sm text-right flex items-center gap-4">
-              <span className="text-[#64748B] font-medium">
+          <div className="flex items-center justify-between gap-3 md:justify-end md:gap-6">
+            <div className="flex min-w-0 flex-col items-start gap-0.5 text-left md:flex-row md:items-center md:gap-4 md:text-right">
+              <span className="text-xs font-medium text-[#64748B] sm:text-sm">
                 Tổng thanh toán ({selectedItems.length} SP):
               </span>
-              <span className="text-3xl font-extrabold text-[#DC2626]">
+              <span className="text-xl font-extrabold text-[#DC2626] sm:text-2xl md:text-3xl">
                 {formatVND(totalPrice)}
               </span>
             </div>
             <button
               onClick={handleCheckout}
-              className="bg-[#DC2626] text-white px-10 py-3 rounded-xl font-bold hover:bg-[#B91C1C] transition-colors shadow-md"
+              className="shrink-0 rounded-xl bg-[#DC2626] px-6 py-3 font-bold text-white shadow-md transition-colors hover:bg-[#B91C1C] sm:px-10"
             >
               Mua Hàng
             </button>

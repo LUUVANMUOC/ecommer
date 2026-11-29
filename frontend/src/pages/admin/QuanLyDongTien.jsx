@@ -537,7 +537,7 @@ const QuanLyDongTien = () => {
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[860px] border-collapse">
+                  <table className="table-card w-full min-w-[860px] border-collapse">
                     <thead className="border-b border-slate-200 bg-slate-50">
                       <tr>
                         <th className={TH}>Kho</th>
@@ -655,7 +655,7 @@ const QuanLyDongTien = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[920px] border-collapse">
+                <table className="table-card w-full min-w-[920px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Tháng</th>
@@ -735,7 +735,7 @@ const QuanLyDongTien = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[920px] border-collapse">
+                <table className="table-card w-full min-w-[920px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Năm</th>
@@ -869,7 +869,7 @@ const QuanLyDongTien = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1000px] border-collapse">
+                <table className="table-card w-full min-w-[1000px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Mã phiếu</th>

@@ -554,7 +554,7 @@ const ThongTinCaNhan = () => {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-[280px_minmax(0,1fr)] gap-6">
         <div className="bg-white rounded-3xl shadow-sm border border-[#E2E8F0] flex flex-col overflow-hidden self-start">
           <div className="p-6 flex items-center gap-4 border-b border-[#F1F5F9] bg-[#F8FAFC]">
             <div className="w-14 h-14 rounded-full border-2 border-blue-200 overflow-hidden bg-white p-0.5">
@@ -610,14 +610,14 @@ const ThongTinCaNhan = () => {
 
               <form
                 onSubmit={handleProfileSubmit}
-                className="flex flex-col md:flex-row gap-10"
+                className="flex flex-col gap-8 md:flex-row md:gap-10"
               >
-                <div className="flex-1 space-y-5 max-w-md">
+                <div className="min-w-0 flex-1 space-y-5 max-w-md">
                   <div className="flex items-center">
-                    <label className="w-32 text-sm font-semibold text-[#64748B] text-right pr-6">
+                    <label className="w-32 shrink-0 text-sm font-semibold text-[#64748B] text-right pr-6">
                       Tên đăng nhập
                     </label>
-                    <span className="text-sm font-bold text-[#0F172A]">
+                    <span className="min-w-0 break-words text-sm font-bold text-[#0F172A]">
                       {user?.kh_email}
                     </span>
                   </div>
@@ -698,7 +698,7 @@ const ThongTinCaNhan = () => {
                     </button>
                   </div>
                 </div>
-                <div className="flex flex-col items-center border-l border-[#F1F5F9] pl-10 gap-4">
+                <div className="flex flex-col items-center gap-4 border-t border-[#F1F5F9] pt-6 md:border-l md:border-t-0 md:pl-10 md:pt-0">
                   <Avatar
                     src={profileData.kh_avatar}
                     role="khachhang"
@@ -714,7 +714,7 @@ const ThongTinCaNhan = () => {
                       onChange={(e) => setSelectedFile(e.target.files[0])}
                     />
                   </label>
-                  <p className="text-xs font-medium text-[#64748B] text-center max-w-[150px]">
+                  <p className="text-xs font-medium text-[#64748B] text-center max-w-[200px]">
                     Dụng lượng file tối đa 1 MB. Định dạng: .JPEG, .PNG
                   </p>
                 </div>
@@ -736,7 +736,7 @@ const ThongTinCaNhan = () => {
                   <button
                     key={tab.id}
                     onClick={() => setSelectedOrderStatus(tab.id)}
-                    className={`px-6 py-3 font-semibold text-sm whitespace-nowrap transition-colors border-b-2 ${
+                    className={`shrink-0 border-b-2 px-3 py-3 text-[13px] font-semibold transition-colors sm:px-6 sm:text-sm ${
                       selectedOrderStatus === tab.id
                         ? "text-[#2563EB] border-[#2563EB]"
                         : "text-[#64748B] border-transparent hover:text-[#0F172A]"
@@ -1289,29 +1289,29 @@ const ThongTinCaNhan = () => {
                 </div>
               ) : (
                 <div>
-                  <div className="flex border-b border-[#E2E8F0] mb-6 custom-scrollbar">
+                  <div className="mb-6 flex overflow-x-auto border-b border-[#E2E8F0] custom-scrollbar">
                     <button
                       onClick={() => setReviewTab("CHUA_DANH_GIA")}
-                      className={`px-6 py-3 font-semibold text-sm whitespace-nowrap transition-colors border-b-2 flex items-center gap-2 ${
+                      className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 text-[13px] font-semibold transition-colors sm:gap-2 sm:px-6 sm:text-sm ${
                         reviewTab === "CHUA_DANH_GIA"
                           ? "text-[#2563EB] border-[#2563EB]"
                           : "text-[#64748B] border-transparent hover:text-[#0F172A]"
                       }`}
                     >
-                      <span className="material-symbols-outlined text-orange-500">
+                      <span className="material-symbols-outlined text-[18px] text-orange-500 sm:text-[24px]">
                         edit_note
                       </span>
                       Chờ đánh giá ({pendingReviews.length})
                     </button>
                     <button
                       onClick={() => setReviewTab("DA_DANH_GIA")}
-                      className={`px-6 py-3 font-semibold text-sm whitespace-nowrap transition-colors border-b-2 flex items-center gap-2 ${
+                      className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 text-[13px] font-semibold transition-colors sm:gap-2 sm:px-6 sm:text-sm ${
                         reviewTab === "DA_DANH_GIA"
                           ? "text-green-600 border-green-600"
                           : "text-[#64748B] border-transparent hover:text-[#0F172A]"
                       }`}
                     >
-                      <span className="material-symbols-outlined text-green-500">
+                      <span className="material-symbols-outlined text-[18px] text-green-500 sm:text-[24px]">
                         task_alt
                       </span>
                       Đã đánh giá ({completedReviews.length})

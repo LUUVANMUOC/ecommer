@@ -200,7 +200,7 @@ const SuCoAdmin = () => {
       )}
 
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="table-card w-full text-sm">
           <thead>
             <tr className="text-left text-gray-500 border-b border-gray-100">
               <th className="px-3 py-2">Phiếu</th>

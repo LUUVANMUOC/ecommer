@@ -158,7 +158,7 @@ const LichSuPhieuKho = () => {
       ) : (
         <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[1100px]">
+            <table className="table-card w-full text-left border-collapse min-w-[1100px]">
               <thead>
                 <tr className="bg-[#F8FAFC] text-[#64748B] text-sm border-b border-[#E2E8F0]">
                   <th className="p-4 font-semibold w-32">Mã phiếu</th>

@@ -589,7 +589,7 @@ const ThanhToanVanChuyen = () => {
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] border-collapse">
+              <table className="table-card w-full min-w-[900px] border-collapse">
                 <thead className="border-b border-slate-200 bg-slate-50">
                   <tr>
                     <th className={TH}>ĐVVC</th>
@@ -686,7 +686,7 @@ const ThanhToanVanChuyen = () => {
                                 </p>
                               ) : (
                                 <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                                  <table className="w-full min-w-[520px] border-collapse">
+                                  <table className="table-card w-full min-w-[520px] border-collapse">
                                     <thead className="border-b border-slate-200 bg-slate-50">
                                       <tr>
                                         {/* 🟢 Cột Checkbox chọn tất cả */}
@@ -791,7 +791,7 @@ const ThanhToanVanChuyen = () => {
             <EmptyState />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[880px] border-collapse">
+              <table className="table-card w-full min-w-[880px] border-collapse">
                 <thead className="border-b border-slate-200 bg-slate-50">
                   <tr>
                     <th className={TH}>Mã phiếu</th>

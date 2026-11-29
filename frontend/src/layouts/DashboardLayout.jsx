@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useOutlet } from "react-router-dom";
 import { LayoutDashboard } from "lucide-react";
 import Sidebar from "./Sidebar";
@@ -73,6 +74,10 @@ const DashboardLayout = ({ title, menuConfig = [], userName, onLogout }) => {
   // Nếu không có route con đang hiển thị, dùng trang chào mừng
   const outlet = useOutlet();
 
+  // Trên điện thoại sidebar ẩn đi và mở ra dạng drawer.
+  // Từ md trở lên luôn hiển thị cố định nên state này không ảnh hưởng.
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <div
       className="flex min-h-screen bg-[#F4F2EC] text-[#1B2421] antialiased"
@@ -81,16 +86,25 @@ const DashboardLayout = ({ title, menuConfig = [], userName, onLogout }) => {
       <style>{FONT_IMPORT}</style>
 
       {/* SIDEBAR */}
-      <Sidebar title={title} menuConfig={menuConfig} />
+      <Sidebar
+        title={title}
+        menuConfig={menuConfig}
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+      />
 
       {/* KHU VỰC NỘI DUNG CHÍNH */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* HEADER */}
-        <Header userName={userName} onLogout={onLogout} />
+        <Header
+          userName={userName}
+          onLogout={onLogout}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
 
         {/* BODY */}
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-6xl px-6 py-8 md:px-10 md:py-10">
+          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-10 md:py-10">
             {outlet ?? <Welcome menuConfig={menuConfig} />}
           </div>
         </main>

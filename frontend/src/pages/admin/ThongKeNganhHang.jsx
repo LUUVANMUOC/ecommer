@@ -879,7 +879,7 @@ const ThongKeNganhHang = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1120px] border-collapse">
+                <table className="table-card w-full min-w-[1120px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Ngành hàng</th>
@@ -1043,7 +1043,7 @@ const ThongKeNganhHang = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1120px] border-collapse">
+                <table className="table-card w-full min-w-[1120px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Thương hiệu</th>
@@ -1213,7 +1213,7 @@ const ThongKeNganhHang = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1080px] border-collapse">
+                <table className="table-card w-full min-w-[1080px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Shop</th>
@@ -1362,7 +1362,7 @@ const ThongKeNganhHang = () => {
               <EmptyState />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1300px] border-collapse">
+                <table className="table-card w-full min-w-[1300px] border-collapse">
                   <thead className="border-b border-slate-200 bg-slate-50">
                     <tr>
                       <th className={TH}>Sản phẩm</th>

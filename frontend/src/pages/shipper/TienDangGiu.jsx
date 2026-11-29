@@ -71,7 +71,7 @@ const DonTable = ({ rows = [], emptyTitle, emptyHint }) => {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[840px] border-collapse">
+      <table className="table-card w-full min-w-[840px] border-collapse">
         <thead className="bg-slate-50">
           <tr>
             <th className={TH}>Mã đơn</th>
@@ -704,7 +704,7 @@ const TienDangGiu = () => {
             subtitle={nhanKhoang(tkData?.tu_ngay, tkData?.den_ngay)}
           >
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] border-collapse">
+              <table className="table-card w-full min-w-[780px] border-collapse">
                 <thead className="bg-slate-50">
                   <tr>
                     <th className={TH}>Kỳ</th>

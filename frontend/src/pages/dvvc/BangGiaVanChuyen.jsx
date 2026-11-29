@@ -247,7 +247,7 @@ const BangGiaVanChuyen = () => {
       </div>
 
       <div className="bg-white rounded-2xl border border-[#E2DED3] overflow-hidden shadow-sm overflow-x-auto">
-        <table className="w-full text-center border-collapse min-w-[1000px]">
+        <table className="table-card w-full text-center border-collapse min-w-[1000px]">
           <thead>
             <tr className="bg-[#ea580c] text-white">
               <th
