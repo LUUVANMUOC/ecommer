@@ -177,11 +177,16 @@ const WebhookSepayController = {
       console.log(`✅ Xác thực HMAC ĐVVC ${dvvc_ma} thành công!`);
 
       const payload = JSON.parse(rawBody);
+      console.log(
+        `👉 Nội dung CK ĐVVC ${dvvc_ma}: "${payload.code || payload.content}" | Số tiền: ${payload.transferAmount}`
+      );
 
       const result = await TatToanModel.xuLyWebhookCuaDVVC(dvvc_ma, payload);
+      console.log(`👉 Kết quả DB (ĐVVC ${dvvc_ma}):`, result);
 
       return res.status(200).json({ success: true, ...result });
     } catch (error) {
+      console.error(`❌ Lỗi xử lý webhook ĐVVC ${req.params?.dvvc_ma}:`, error);
       return res.status(500).json({ success: false, message: error.message });
     }
   },

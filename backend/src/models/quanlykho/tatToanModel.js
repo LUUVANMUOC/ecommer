@@ -1,5 +1,24 @@
 const pool = require('../../config/db');
 
+// ============================================================
+// So khớp mã QR trong nội dung chuyển khoản
+// ============================================================
+// VẤN ĐỀ THỰC TẾ: ngân hàng/VietQR chèn dấu cách vào giữa mã QR khi
+// khách quét mã, ví dụ mã `TTPTT0000001SHGH01` đến nơi thành
+// `TTPTT0000 001SHGH01`. Vì vậy so khớp nguyên chuỗi sẽ không bao giờ khớp.
+//
+// GIẢI PHÁP: cho phép khoảng trắng xen giữa TỪNG ký tự của mã, nhưng vẫn
+// giữ ranh giới từ (\y) ở hai đầu. Ranh giới từ là bắt buộc vì mã Sàn
+// `TTPTT0000002S` là tiền tố của mã Shop `TTPTT0000002SHGH01` — nếu bỏ
+// ranh giới, webhook Sàn sẽ "cướp" khoản tiền của Shop.
+//
+// Dùng: `WHERE <cot> ~ ${khopMaQr('qr_ma', 1)}` — hàm trả về biểu thức SQL.
+// Mã QR được tách thành từng ký tự rồi nối bằng `\s*` (cho phép dấu cách chen
+// vào bất kỳ đâu), KHÔNG dùng regexp_replace để tránh việc PostgreSQL hiểu sai
+// chuỗi thay thế `\s` (backslash trong replacement có ý nghĩa riêng).
+const khopMaQr = (cotQrMa, viTriThamSoNoiDung) =>
+  `$${viTriThamSoNoiDung} ~ ('\\y(' || array_to_string(regexp_split_to_array(${cotQrMa}, ''), '\\s*') || ')\\y')`;
+
 // Các mảnh SQL dùng chung để biết một đơn đã được thu phần nào.
 // Bảng chitiet_tat_toan là lịch sử: đơn nằm trong đợt nào thì đợt đó
 // là chứng từ cho các khoản thu của đơn. Một QR DA_THANH_TOAN nghĩa là
@@ -660,11 +679,12 @@ const TatToanModel = {
       const noiDung = (payload.code || payload.content || '').toUpperCase();
       console.log(`🔎 [MODEL SÀN] Đang tìm mã QR Sàn trong chuỗi: "${noiDung}"`);
       
-      // 🟢 ĐÃ SỬA: Dùng Regex \y thay cho LIKE để chặn việc nhận nhầm mã của Shop
+      // 🟢 Cho phép ngân hàng chèn dấu cách giữa mã QR, vẫn giữ ranh giới từ
+      // để webhook Sàn không nhận nhầm khoản tiền của Shop.
       const qrRes = await client.query(
         `SELECT * FROM qr_thanh_toan
          WHERE qr_loai = 'SAN'
-         AND $1 ~ ('\\y' || qr_ma || '\\y')
+         AND ${khopMaQr('qr_ma', 1)}
          AND qr_trang_thai = 'CHUA_THANH_TOAN'
          ORDER BY LENGTH(qr_ma) DESC LIMIT 1 FOR UPDATE`,
         [noiDung]
@@ -727,11 +747,11 @@ const TatToanModel = {
       const noiDung = (payload.code || payload.content || '').toUpperCase();
       console.log(`🔎 [MODEL SHOP ${gh_ma}] Đang tìm mã QR trong chuỗi: "${noiDung}"`);
       
-      // 🟢 ĐÃ SỬA: Dùng Regex \y thay cho LIKE
+      // 🟢 Cho phép ngân hàng chèn dấu cách giữa mã QR, vẫn giữ ranh giới từ.
       const qrRes = await client.query(
         `SELECT * FROM qr_thanh_toan
          WHERE gh_ma = $1 
-         AND $2 ~ ('\\y' || qr_ma || '\\y')
+         AND ${khopMaQr('qr_ma', 2)}
          AND qr_trang_thai = 'CHUA_THANH_TOAN'
          ORDER BY LENGTH(qr_ma) DESC LIMIT 1 FOR UPDATE`,
         [gh_ma, noiDung]
@@ -739,6 +759,15 @@ const TatToanModel = {
 
       if (qrRes.rows.length === 0) {
         console.log(`⚠️ [MODEL SHOP ${gh_ma}] Không tìm thấy mã QR nào khớp với nội dung trên.`);
+        const dsCho = await client.query(
+          `SELECT qr_ma FROM qr_thanh_toan WHERE gh_ma = $1 AND qr_trang_thai = 'CHUA_THANH_TOAN'`,
+          [gh_ma]
+        );
+        console.log(
+          `   ↳ Mã QR đang chờ thu của Shop ${gh_ma}: ${
+            dsCho.rows.map((r) => r.qr_ma).join(', ') || '(không có)'
+          }`
+        );
         await client.query('COMMIT');
         return { skipped: true, reason: 'no_match' };
       }
@@ -864,7 +893,7 @@ const TatToanModel = {
         `SELECT q.*, p.dvvc_ma FROM qr_chi_dvvc q
          JOIN phieu_chi_dvvc p ON q.pcd_ma = p.pcd_ma
          WHERE p.dvvc_ma = $1 
-         AND $2 ~ ('\\y' || q.qr_ma || '\\y')
+         AND ${khopMaQr('q.qr_ma', 2)}
          AND q.qr_trang_thai = 'CHUA_THANH_TOAN'
          LIMIT 1 FOR UPDATE`,
         [dvvc_ma, noiDung]
@@ -892,7 +921,7 @@ const TatToanModel = {
         `SELECT * FROM qr_thanh_toan
          WHERE qr_loai = 'DVVC'
          AND dvvc_ma = $1
-         AND $2 ~ ('\\y' || qr_ma || '\\y')
+         AND ${khopMaQr('qr_ma', 2)}
          AND qr_trang_thai = 'CHUA_THANH_TOAN'
          ORDER BY LENGTH(qr_ma) DESC
          LIMIT 1 FOR UPDATE`,
