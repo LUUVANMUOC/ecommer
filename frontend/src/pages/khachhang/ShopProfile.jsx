@@ -26,8 +26,9 @@ import Avatar from "../../components/common/Avatar";
 import SiteHeader from "../../components/layout/SiteHeader";
 import SiteFooter from "../../components/layout/SiteFooter";
 import CustomerVoucherCard from "../../components/common/Voucher/CustomerVoucherCard";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 const ITEMS_PER_PAGE = 20;
 const SEARCH_DEBOUNCE = 350; // ms
 const SORT_VALUES = ["newest", "popular", "price_asc", "price_desc"];

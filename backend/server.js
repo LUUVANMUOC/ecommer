@@ -135,18 +135,26 @@ app.use('/uploads', require('./src/middlewares/phucVuAnh'));
 
 // 🟢 CẤU HÌNH CORS CHUẨN CHO PRODUCTION & LOCAL
 const whiteList = [
-  'http://localhost:5173', 
+  'http://localhost:5173',
   'http://localhost:3000',
   'https://ecommer-muoc.vercel.app',          // Link Vercel chính thức của bạn
+  'https://ecommer-xi-coral.vercel.app',      // Domain Production hiện tại (gắn với nhánh tam)
   'https://ecommer-git-tam-muoc.vercel.app'   // Link nhánh tam của bạn
 ];
 
+// Cho phép khai thêm domain qua biến môi trường CORS_EXTRA_ORIGINS (cách nhau bởi dấu phẩy)
+// để không phải sửa code mỗi lần thêm domain (ví dụ Expo web khi phát triển app mobile).
+const extraOrigins = (process.env.CORS_EXTRA_ORIGINS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 const corsOptions = {
   origin: function (origin, callback) {
-    // Cho phép request không có origin (như Postman, server-to-server)
+    // Cho phép request không có origin (như Postman, server-to-server, app native)
     if (!origin) return callback(null, true);
-    
-    if (whiteList.indexOf(origin) !== -1) {
+
+    if (whiteList.indexOf(origin) !== -1 || extraOrigins.indexOf(origin) !== -1) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));

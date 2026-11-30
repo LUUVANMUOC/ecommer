@@ -6,8 +6,9 @@ import donHangService from "../../services/khachhang/donHangService";
 import { formatVND } from "../../components/shop/SanPhamShared";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import SanPhamLink from "../../components/common/SanPhamLink";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const ORDER_STEPS = [
   { id: "TTDH01", label: "Chờ Xác Nhận", icon: "pending_actions" },

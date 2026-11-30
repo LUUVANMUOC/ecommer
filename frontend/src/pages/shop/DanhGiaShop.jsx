@@ -3,8 +3,9 @@ import { AuthContext } from "../../contexts/AuthContext";
 import danhGiaShopService from "../../services/gianhang/danhGiaShopService";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import Avatar from "../../components/common/Avatar";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 const LIMIT = 10;
 const MAX_REPLY = 1000;
 const STAR_LEVELS = [5, 4, 3, 2, 1];

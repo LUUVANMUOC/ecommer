@@ -6,9 +6,9 @@ import danhMucSanPhamService from "../../services/gianhang/danhMucSanPhamService
 import chiTietSanPhamService from "../../services/gianhang/chiTietSanPhamService";
 import thuongHieuService from "../../services/san/thuongHieuService";
 import CrudDrawer from "../common/Crud/CrudDrawer";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-export const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+export const BACKEND_URL = BACKEND_ORIGIN;
 export const imgUrl = (link) => `${BACKEND_URL}${link}`;
 
 export const formatVND = (n) =>

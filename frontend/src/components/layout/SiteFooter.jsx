@@ -2,8 +2,9 @@
 import { Link } from "react-router-dom";
 import useGiaoDien from "../../hooks/useGiaoDien";
 import SiteBlock from "./SiteBlock";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const imgUrl = (link) => {
   if (!link) return "";

@@ -8,8 +8,9 @@ import ToastNotification from "../../components/common/Crud/ToastNotification";
 import CrudDrawer from "../../components/common/Crud/CrudDrawer";
 import SiteHeader from "../../components/layout/SiteHeader";
 import SiteFooter from "../../components/layout/SiteFooter";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 const PDF_MAX_SIZE = 10 * 1024 * 1024; // 10MB
 
 const imgUrl = (link) => {

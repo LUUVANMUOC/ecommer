@@ -15,13 +15,7 @@ import {
 } from "lucide-react";
 import { NotificationContext } from "../../contexts/NotificationContext";
 import thongBaoService from "../../services/thongbao/thongBaoService";
-
-const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL ||
-  (import.meta.env.VITE_API_URL || "http://localhost:8080/api").replace(
-    /\/api\/?$/,
-    "",
-  );
+import { BACKEND_ORIGIN as BACKEND_URL } from "../../config/env";
 
 const ICON_THEO_LOAI = {
   PHI_CHIET_KHAU: { Icon: Percent, mau: "text-amber-600", nen: "bg-amber-50" },

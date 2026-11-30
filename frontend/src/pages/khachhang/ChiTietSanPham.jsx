@@ -17,8 +17,9 @@ import {
   AttributeChips,
   formatVND,
 } from "../../components/shop/SanPhamShared";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 /* --------------------------------------------------------------
    KHỐI ĐÁNH GIÁ SẢN PHẨM (public — khách vãng lai cũng xem được)

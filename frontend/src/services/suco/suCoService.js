@@ -1,13 +1,12 @@
 // frontend/src/services/suco/suCoService.js
 import axiosClient from "../../config/axiosClient";
+import { BACKEND_ORIGIN } from "../../config/env";
 
 const BASE = "/su-co";
 const ma = (v) => encodeURIComponent(String(v ?? "").trim());
 
 // Gốc backend để hiển thị ảnh/PDF minh chứng
-export const API_ORIGIN = (
-  import.meta.env.VITE_API_URL || "http://localhost:8080/api"
-).replace(/\/api\/?$/, "");
+export const API_ORIGIN = BACKEND_ORIGIN;
 
 export const urlTep = (duongdan) => {
   if (!duongdan) return "";

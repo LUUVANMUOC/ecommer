@@ -1,9 +1,10 @@
 // src/config/axiosClient.js
 import axios from 'axios';
+import { API_URL } from './env';
 
 const axiosClient = axios.create({
-    // Đổi port hoặc URL theo backend của bạn
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+    // Địa chỉ backend lấy từ nguồn cấu hình duy nhất (src/config/env.js)
+    baseURL: API_URL,
 });
 
 // Sự kiện để AuthRedirectHandler điều hướng mềm (không reload cả trang)

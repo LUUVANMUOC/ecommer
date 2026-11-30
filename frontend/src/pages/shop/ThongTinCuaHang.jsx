@@ -26,6 +26,7 @@ import {
   BankQRModal,
 } from "../../components/account/BankAccount";
 import { toAssetUrl, removeVietnameseTones } from "../../utils/accountUtils";
+import { BACKEND_ORIGIN } from "../../config/env";
 
 const INITIAL_PROFILE = {
   gh_ten: "",
@@ -320,7 +321,7 @@ const ThongTinCuaHang = () => {
   };
 
   const handleCopyWebhook = () => {
-    const webhookUrl = `${import.meta.env.VITE_BACKEND_URL || "http://localhost:8080"}/api/webhook/sepay/${ownerId}`;
+    const webhookUrl = `${BACKEND_ORIGIN}/api/webhook/sepay/${ownerId}`;
     navigator.clipboard.writeText(webhookUrl);
     showToast("Đã copy Link Webhook!");
   };
@@ -410,7 +411,7 @@ const ThongTinCuaHang = () => {
               <input
                 type="text"
                 readOnly
-                value={`${import.meta.env.VITE_BACKEND_URL || "http://localhost:8080"}/api/webhook/sepay/${ownerId}`}
+                value={`${BACKEND_ORIGIN}/api/webhook/sepay/${ownerId}`}
                 className="w-full px-4 py-3 rounded-xl border border-blue-300 bg-white text-blue-800 font-mono text-sm outline-none"
               />
             </div>

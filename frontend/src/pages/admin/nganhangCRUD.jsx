@@ -6,8 +6,9 @@ import CrudDataTable from "../../components/common/Crud/CrudDataTable";
 import CrudDrawer from "../../components/common/Crud/CrudDrawer";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import ImageUpload from "../../components/common/ImageUpload";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const NganHangCRUD = () => {
   const [data, setData] = useState([]);

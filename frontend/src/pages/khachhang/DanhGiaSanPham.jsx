@@ -5,8 +5,9 @@ import { AuthContext } from "../../contexts/AuthContext";
 import donHangService from "../../services/khachhang/donHangService";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import SanPhamLink from "../../components/common/SanPhamLink";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const DanhGiaSanPham = () => {
   const { dts_ma } = useParams(); // Lấy mã đơn hàng từ URL

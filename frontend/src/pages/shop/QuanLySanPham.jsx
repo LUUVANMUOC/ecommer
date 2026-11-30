@@ -19,8 +19,9 @@ import {
   ProductAddButton,
   PaginationBar,
 } from "../../components/product/ProductUI";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 const imgUrl = (link) => (link ? `${BACKEND_URL}${link}` : "");
 
 const SEARCH_DEBOUNCE = 350; // ms

@@ -5,8 +5,9 @@ import CrudDrawer from "../../components/common/Crud/CrudDrawer";
 import EditableCell from "../../components/common/EditableCell";
 import ImageUpload from "../../components/common/ImageUpload";
 import NganhDichVuDetailDrawer from "../../components/common/NganhDichVuDetailDrawer";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 // ==========================================
 // HÀM DỰNG BẢNG (chuyển cây thành các hàng lá)

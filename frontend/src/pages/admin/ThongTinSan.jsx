@@ -10,6 +10,7 @@ import {
   BankAccountSection,
   BankQRModal,
 } from "../../components/account/BankAccount";
+import { BACKEND_ORIGIN } from "../../config/env";
 
 const EMPTY_BANK_FORM = {
   NganHang_Ma: "",
@@ -187,7 +188,7 @@ const ThongTinSan = () => {
   };
 
   const handleCopyWebhook = () => {
-    const webhookUrl = `${import.meta.env.VITE_BACKEND_URL || "http://localhost:8080"}/api/webhook/sepay`;
+    const webhookUrl = `${BACKEND_ORIGIN}/api/webhook/sepay`;
     navigator.clipboard.writeText(webhookUrl);
     showToast("Đã copy Link Webhook!");
   };
@@ -380,7 +381,7 @@ const ThongTinSan = () => {
                       <input
                         type="text"
                         readOnly
-                        value={`${import.meta.env.VITE_BACKEND_URL || "http://localhost:8080"}/api/webhook/sepay`}
+                        value={`${BACKEND_ORIGIN}/api/webhook/sepay`}
                         className="w-full px-4 py-3 rounded-xl border border-blue-300 bg-white text-blue-800 font-mono text-sm outline-none"
                       />
                     </div>

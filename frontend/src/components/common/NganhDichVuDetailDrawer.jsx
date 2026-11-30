@@ -1,6 +1,7 @@
 import React from "react";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const NganhDichVuDetailDrawer = ({ isOpen, onClose, category }) => {
   if (!category) return null;

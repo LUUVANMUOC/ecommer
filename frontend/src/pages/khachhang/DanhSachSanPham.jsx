@@ -18,8 +18,9 @@ import ToastNotification from "../../components/common/Crud/ToastNotification";
 import Avatar from "../../components/common/Avatar";
 import SiteHeader from "../../components/layout/SiteHeader";
 import SiteFooter from "../../components/layout/SiteFooter";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 const ITEMS_PER_PAGE = 20;
 const TOP_LIMIT = 10;
 const SEARCH_DEBOUNCE = 350; // ms

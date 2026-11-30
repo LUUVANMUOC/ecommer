@@ -6,9 +6,9 @@ import customerAvatar from "../../assets/avatars/customer.svg";
 import shipperAvatar from "../../assets/avatars/shipper.svg";
 import shopAvatar from "../../assets/avatars/shop.svg";
 import dvvcAvatar from "../../assets/avatars/dvvc.svg";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 /** Chuẩn hoá đường dẫn ảnh: giữ nguyên URL tuyệt đối/data/blob, còn lại ghép backend. */
 const resolveAssetUrl = (path) => {

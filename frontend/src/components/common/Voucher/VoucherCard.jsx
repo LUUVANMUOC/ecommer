@@ -1,8 +1,9 @@
 // frontend/src/components/common/Voucher/VoucherCard.jsx
 import { useState, useEffect } from "react";
+import { BACKEND_ORIGIN } from "../../../config/env";
 
 const BACKEND_URL = (
-  import.meta.env.VITE_BACKEND_URL || "http://localhost:8080"
+  BACKEND_ORIGIN
 ).replace(/\/+$/, "");
 
 const resolveImageUrl = (url) => {

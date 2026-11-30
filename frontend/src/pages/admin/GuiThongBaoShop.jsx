@@ -5,13 +5,7 @@ import { AuthContext } from "../../contexts/AuthContext";
 import thongBaoService from "../../services/thongbao/thongBaoService";
 import DinhKemThongBao from "../common/DinhKemThongBao"; // ✅ sửa: ../../components/common → ../common
 import Avatar from "../../components/common/Avatar";
-
-const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL ||
-  (import.meta.env.VITE_API_URL || "http://localhost:8080/api").replace(
-    /\/api\/?$/,
-    "",
-  );
+import { BACKEND_ORIGIN as BACKEND_URL } from "../../config/env";
 
 const GuiThongBaoShop = () => {
   const { user } = useContext(AuthContext);

@@ -18,7 +18,8 @@ import {
 import { DiaChiNhanHangSection } from "../../components/account/DiaChiNhanHangSection";
 import { formatVND } from "../../components/shop/SanPhamShared";
 import SanPhamLink from "../../components/common/SanPhamLink";
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+import { BACKEND_ORIGIN } from "../../config/env";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const EMPTY_BANK_FORM = {
   nh_ma: "",

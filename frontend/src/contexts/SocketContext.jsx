@@ -2,15 +2,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { AuthContext } from "./AuthContext";
+import { BACKEND_ORIGIN } from "../config/env";
 
 export const SocketContext = createContext({ socket: null, connected: false });
 
-// VITE_API_URL thường là http://localhost:8080/api → bỏ "/api" để lấy gốc socket
-const SOCKET_URL = (
-  import.meta.env.VITE_BACKEND_URL ||
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:8080/api"
-).replace(/\/api\/?$/, "");
+// Socket nối vào địa chỉ GỐC của backend (không kèm /api)
+const SOCKET_URL = BACKEND_ORIGIN;
 
 export const SocketProvider = ({ children }) => {
   const { user } = useContext(AuthContext);

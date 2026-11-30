@@ -1,16 +1,53 @@
-# React + Vite
+# Frontend (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Cấu hình địa chỉ backend
 
-Currently, two official plugins are available:
+Toàn bộ địa chỉ backend nằm ở **một chỗ duy nhất**: `src/config/env.js`.
+Không file nào khác được đọc `import.meta.env` trực tiếp.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Biến môi trường
 
-## React Compiler
+Chỉ cần **một** biến: `VITE_BACKEND_URL` — địa chỉ **gốc** của backend, **không** kèm `/api`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+# frontend/.env  (không commit file này)
+VITE_BACKEND_URL=http://localhost:8080
+```
 
-## Expanding the ESLint configuration
+Xem mẫu tại `.env.example`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+`src/config/env.js` sẽ tự suy ra:
+
+| Export | Giá trị | Dùng cho |
+|---|---|---|
+| `BACKEND_ORIGIN` | `https://...` | `<img src>`, socket, URL webhook |
+| `API_URL` | `https://.../api` | axios (`axiosClient`) |
+
+Nếu thiếu biến, app **báo lỗi ngay** thay vì âm thầm gọi `localhost`.
+
+### Khi deploy (Vercel)
+
+Khai `VITE_BACKEND_URL` tại **Settings → Environment Variables**, và chọn **cả ba** môi trường:
+
+- Production
+- Preview
+- Development
+
+> ⚠️ Nếu chỉ chọn Production, mọi bản **Preview** sẽ không có biến và hỏng API.
+
+Biến `VITE_API_URL` cũ chỉ còn là đường lùi tương thích trong `env.js`; sẽ bỏ hẳn sau khi
+mọi môi trường đã chuyển sang `VITE_BACKEND_URL`.
+
+---
+
+## Nhánh deploy
+
+Vercel (**Production**) hiện theo dõi nhánh **`tam`**, không phải `main`.
+
+| Nhánh | Trạng thái |
+|---|---|
+| `tam` | Nhánh đang deploy lên production |
+| `main` | Tụt lại phía sau, **không** phải bản đang chạy |
+
+Hệ quả: `git push origin tam` là deploy thẳng lên production, không qua bước duyệt.
+Khi cần đối chiếu API với app mobile, hãy đọc code ở nhánh `tam`.

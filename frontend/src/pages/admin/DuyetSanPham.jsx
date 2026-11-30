@@ -11,8 +11,9 @@ import {
   ProductRefreshButton,
   productSelectClass,
 } from "../../components/product/ProductUI";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const formatVND = (n) =>
   n || n === 0 ? `${Number(n).toLocaleString("vi-VN")} đ` : "Chưa có giá";

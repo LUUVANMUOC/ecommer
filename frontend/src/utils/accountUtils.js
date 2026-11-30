@@ -1,7 +1,8 @@
 // src/utils/accountUtils.js
 
-export const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+import { BACKEND_ORIGIN } from "../config/env";
+
+export const BACKEND_URL = BACKEND_ORIGIN;
 
 export const toAssetUrl = (path) => {
   if (!path) return "";

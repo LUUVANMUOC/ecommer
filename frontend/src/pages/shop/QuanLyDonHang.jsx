@@ -7,8 +7,9 @@ import ToastNotification from "../../components/common/Crud/ToastNotification";
 import LoTrinhVanChuyen from "../../components/common/LoTrinhVanChuyen";
 import SanPhamLink from "../../components/common/SanPhamLink";
 import Avatar from "../../components/common/Avatar";
+import { BACKEND_ORIGIN } from "../../config/env";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080";
+const BACKEND_URL = BACKEND_ORIGIN;
 
 const STATUS_MAP = {
   TTDH01: {
