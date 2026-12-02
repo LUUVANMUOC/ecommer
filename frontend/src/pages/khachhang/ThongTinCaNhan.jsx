@@ -232,7 +232,12 @@ const ThongTinCaNhan = () => {
 
   const handleCancelOrder = async (e, dts_ma) => {
     e.stopPropagation();
-    if (!window.confirm("Bạn có chắc chắn muốn hủy đơn hàng này?")) return;
+    if (
+      !window.confirm(
+        "Bạn có chắc chắn muốn hủy đơn hàng này? Hàng sẽ được trả lại kho của shop.",
+      )
+    )
+      return;
     try {
       await donHangService.cancelOrder(dts_ma);
       showToast("Đã hủy đơn hàng thành công!", "success");
@@ -887,7 +892,8 @@ const ThongTinCaNhan = () => {
                                       {shop.TenShop}
                                     </span>
                                   </div>
-                                  {shop.TrangThaiHienTai === "TTDH01" && (
+                                  {(shop.TrangThaiHienTai === "TTDH01" ||
+                                    shop.TrangThaiHienTai === "TTDH02") && (
                                     <button
                                       onClick={(e) =>
                                         handleCancelOrder(e, shop.DTS_Ma)

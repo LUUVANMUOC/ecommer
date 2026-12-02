@@ -90,6 +90,9 @@ const ThanhToan = () => {
   const [activeShop, setActiveShop] = useState(null);
 
   const [shopOrders, setShopOrders] = useState([]);
+  // Shop không tính được phí ship (ví dụ ĐVVC chưa có kho tại xã giao hàng).
+  // Giữ riêng để báo lý do cho khách mà không làm mất các shop hợp lệ.
+  const [shopLoi, setShopLoi] = useState([]);
   const [loadingFee, setLoadingFee] = useState(false);
 
   const showToast = (message, type = "success") => {
@@ -160,15 +163,26 @@ const ThanhToan = () => {
 
       setLoadingFee(true);
       try {
-        const ordersData = await thanhToanService.calculateShippingForShops(
-          checkoutItems,
-          selectedAddr,
-        );
+        const { ordersData, loiTheoShop } =
+          await thanhToanService.calculateShippingForShops(
+            checkoutItems,
+            selectedAddr,
+          );
         setShopOrders(ordersData);
+        setShopLoi(loiTheoShop || []);
+
+        if (loiTheoShop?.length) {
+          // Báo gọn; chi tiết hiển thị ngay trong danh sách shop bên dưới.
+          showToast(
+            `${loiTheoShop.length} shop không giao được tới địa chỉ này`,
+            "error",
+          );
+        }
       } catch (err) {
         console.error("Lỗi tính phí ship:", err.response?.data || err.message);
         showToast("Không thể tính phí vận chuyển cho địa chỉ này", "error");
         setShopOrders([]);
+        setShopLoi([]);
       } finally {
         setLoadingFee(false);
       }
@@ -365,9 +379,31 @@ const ThanhToan = () => {
     if (!selectedAddressId)
       return showToast("Chọn địa chỉ nhận hàng!", "error");
 
+    // Có shop không giao được tới địa chỉ này: vẫn cho đặt các shop còn lại,
+    // vì sản phẩm của shop lỗi KHÔNG bị xoá khỏi giỏ hàng (server chỉ xoá
+    // chitietgiohang của món thực sự được đặt) nên khách không mất gì.
+    if (shopOrders.length === 0) {
+      return showToast(
+        "Không shop nào giao được tới địa chỉ này. Chọn địa chỉ khác rồi thử lại.",
+        "error",
+      );
+    }
+
+    // Xác nhận để khách không tưởng là đã đặt được cả N shop lỗi.
+    if (shopLoi.length > 0) {
+      const dongY = window.confirm(
+        `${shopLoi.length} shop không giao được tới địa chỉ này nên sẽ bị bỏ khỏi đơn:\n` +
+          shopLoi.map((l) => `- ${l.gh_ten}: ${l.message}`).join("\n") +
+          "\n\nChỉ đặt hàng của các shop còn lại?",
+      );
+      if (!dongY) return;
+    }
+
     const selectedAddress = addresses.find(
       (a) => a.ttnh_ma === selectedAddressId,
     );
+    if (!selectedAddress)
+      return showToast("Địa chỉ nhận hàng không còn tồn tại!", "error");
 
     // ✅ Đã xóa deliveryDate khỏi payload
     const orderPayload = {
@@ -401,22 +437,43 @@ const ThanhToan = () => {
       const res = await axiosClient.post("/khach-hang/dat-hang", orderPayload);
       const data = res.data || {};
       showToast("Đặt hàng thành công!", "success");
-      // Đơn đã đặt xong → xoá bản lưu tạm để lần vào thanh toán sau không dùng lại
+      // Đơn đã đặt xong → cập nhật bản lưu tạm.
+      // Shop không giao được KHÔNG nằm trong đơn, nên giữ lại món của họ để
+      // khách còn thấy trong giỏ và đổi địa chỉ / thử lại sau.
       try {
-        sessionStorage.removeItem(CHECKOUT_STORAGE_KEY);
+        const daDat = new Set(
+          (data.shops || []).map((s) => s.gh_ma),
+        );
+        const conLai = checkoutItems.filter((it) => !daDat.has(it.gh_ma));
+        if (conLai.length > 0) {
+          sessionStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(conLai));
+        } else {
+          sessionStorage.removeItem(CHECKOUT_STORAGE_KEY);
+        }
       } catch (_) {
         /* bỏ qua */
       }
 
       // ✅ Chuyển sang trang xác nhận (giữ nguyên phiên đăng nhập),
       //    mang theo danh sách shop + dts_ma để đánh giá ngay
+      // Tổng tiền lấy từ server (các shop được tạo), KHÔNG lấy `finalTotal`
+      // của trang này - nếu có shop bị bỏ thì tổng đó đã sai.
+      const tongThucTe = (data.shops || []).reduce(
+        (sum, s) => sum + Number(s.tong_thanh_toan || 0),
+        0,
+      );
       navigate("/khach-hang/dat-hang-thanh-cong", {
         replace: true,
         state: {
           dm_ma: data.dm_ma,
           shops: data.shops || [],
-          finalTotal: finalTotal,
+          finalTotal: (data.shops || []).length > 0 ? tongThucTe : finalTotal,
           paymentMethod: paymentMethod,
+          shopBiBo: shopLoi.map((l) => ({
+            gh_ma: l.gh_ma,
+            gh_ten: l.gh_ten,
+            message: l.message,
+          })),
         },
       });
     } catch (error) {
@@ -583,6 +640,40 @@ const ThanhToan = () => {
                   </div>
                 ))
               )}
+
+              {/* Shop không giao được tới địa chỉ này: báo rõ lý do, KHÔNG
+                  làm mất các shop còn lại. */}
+              {!loadingFee &&
+                shopLoi.map((loi) => (
+                  <div
+                    key={loi.gh_ma}
+                    className="border-2 border-dashed border-amber-300 bg-amber-50 rounded-xl p-5"
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="material-symbols-outlined text-amber-600">
+                        local_shipping
+                      </span>
+                      <span className="font-bold text-[#0F172A]">
+                        {loi.gh_ten}
+                      </span>
+                      <span className="ml-auto text-xs font-semibold px-2 py-1 rounded-full bg-amber-200 text-amber-800">
+                        Không giao được
+                      </span>
+                    </div>
+                    <p className="text-sm text-amber-800">{loi.message}</p>
+                    {loi.chiTiet?.goiY?.length > 0 && (
+                      <ul className="mt-2 text-xs text-amber-700 list-disc list-inside space-y-1">
+                        {loi.chiTiet.goiY.map((g, i) => (
+                          <li key={i}>{g}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <p className="mt-3 text-xs text-[#64748B]">
+                      Shop này sẽ không được đưa vào đơn. Sản phẩm vẫn được giữ
+                      trong giỏ hàng để bạn đổi địa chỉ hoặc thử lại sau.
+                    </p>
+                  </div>
+                ))}
             </div>
 
             <div className="space-y-3 text-sm border-t border-[#F1F5F9] pt-4 bg-white">
@@ -755,10 +846,20 @@ const ThanhToan = () => {
 
           <button
             onClick={handlePlaceOrder}
-            disabled={loadingFee}
-            className={`w-full py-4 rounded-xl font-bold transition-colors shadow-lg text-white text-lg ${loadingFee ? "bg-gray-400 cursor-not-allowed" : "bg-[#DC2626] hover:bg-[#B91C1C]"}`}
+            disabled={loadingFee || shopOrders.length === 0}
+            className={`w-full py-4 rounded-xl font-bold transition-colors shadow-lg text-white text-lg ${
+              loadingFee || shopOrders.length === 0
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-[#DC2626] hover:bg-[#B91C1C]"
+            }`}
           >
-            {loadingFee ? "Đang xử lý..." : "ĐẶT HÀNG"}
+            {loadingFee
+              ? "Đang xử lý..."
+              : shopOrders.length === 0
+                ? "KHÔNG THỂ ĐẶT HÀNG"
+                : shopLoi.length > 0
+                  ? `ĐẶT HÀNG (${shopOrders.length} shop)`
+                  : "ĐẶT HÀNG"}
           </button>
         </div>
       </div>

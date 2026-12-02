@@ -51,6 +51,12 @@ const DonHangShopController = {
 
       res.json(result);
     } catch (error) {
+      if (error.status && error.code) {
+        return res.status(error.status).json({
+          message: error.message,
+          code: error.code,
+        });
+      }
       res.status(400).json({ message: error.message });
     }
   },
@@ -88,6 +94,12 @@ const DonHangShopController = {
         danhSach: ds,
       });
     } catch (error) {
+      if (error.status && error.code) {
+        return res.status(error.status).json({
+          message: error.message,
+          code: error.code,
+        });
+      }
       res.status(400).json({ message: error.message });
     }
   },

@@ -64,8 +64,38 @@ const DonHangModel = {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      // Khoá dòng đơn: tránh việc shop xác nhận / kho phân công cùng lúc với
+      // lúc khách huỷ (nếu không, huỷ xong vẫn có thể bị ghi thêm trạng thái).
+      const donRes = await client.query(
+        `SELECT dts_ma FROM donhangtheoshop WHERE dts_ma = $1 FOR UPDATE`,
+        [dts_ma],
+      );
+      if (donRes.rowCount === 0) throw new Error('Không tìm thấy đơn hàng.');
+
       const currentStatus = await DonHangModel.getLatestStatus(client, dts_ma);
-      if (currentStatus !== 'TTDH01') throw new Error("Chỉ có thể hủy đơn hàng đang ở trạng thái 'Chờ Xác Nhận'.");
+
+      if (currentStatus === 'TTDH01') {
+        // Chờ shop xác nhận: luôn được huỷ.
+      } else if (currentStatus === 'TTDH02') {
+        // Shop đã xác nhận nhưng CHƯA có shipper nào đến lấy hàng: hàng vẫn
+        // còn nguyên ở shop nên huỷ được. Đây là đường thoát cho đơn bị kẹt
+        // (ví dụ ĐVVC xoá kho sau khi đơn đã sang TTDH02) - trước đây khách
+        // không huỷ được và đơn nằm im vĩnh viễn.
+        const layRes = await client.query(
+          `SELECT 1 FROM thongtinlayhang
+           WHERE dts_ma = $1 AND ttlh_thoidiem IS NOT NULL LIMIT 1`,
+          [dts_ma],
+        );
+        if (layRes.rowCount > 0) {
+          throw new Error(
+            'Đơn đã có shipper đến lấy hàng nên không huỷ được nữa. ' +
+              'Vui lòng liên hệ shop để được hỗ trợ.',
+          );
+        }
+      } else {
+        throw new Error("Chỉ có thể hủy đơn hàng đang ở trạng thái 'Chờ Xác Nhận' hoặc 'Chờ Lấy Hàng'.");
+      }
+
       await client.query(`INSERT INTO chitiettrangthaidonhang (dts_ma, ttdh_ma, ctttdh_thoidiem, ctttdh_ghichu) VALUES ($1, 'TTDH06', NOW(), 'Khách hàng hủy đơn')`, [dts_ma]);
       const itemsRes = await client.query(`SELECT ctsp_ma, ctdh_soluong FROM chitietdonhang WHERE dts_ma = $1`, [dts_ma]);
       for (const item of itemsRes.rows) {
@@ -73,7 +103,7 @@ const DonHangModel = {
         await client.query(`UPDATE sanpham sp SET sp_luotmua = GREATEST(COALESCE(sp_luotmua, 0) - $1, 0) FROM chitietsanpham ctsp WHERE ctsp.ctsp_ma = $2 AND sp.sp_ma = ctsp.sp_ma`, [item.ctdh_soluong, item.ctsp_ma]);
       }
       const orderRes = await client.query(`SELECT mgg_shop_ma, mgg_vc_ma FROM donhangtheoshop WHERE dts_ma = $1`, [dts_ma]);
-      const order = orderRes.rows[0];
+      const order = orderRes.rows[0] || {};
       if (order.mgg_shop_ma) await client.query(`UPDATE magiamgia_shop SET mgg_shop_soluongconlai = mgg_shop_soluongconlai + 1 WHERE mgg_shop_ma = $1`, [order.mgg_shop_ma]);
       if (order.mgg_vc_ma) await client.query(`UPDATE magiamgia_vanchuyen SET mgg_vc_soluongconlai = mgg_vc_soluongconlai + 1 WHERE mgg_vc_ma = $1`, [order.mgg_vc_ma]);
       await client.query('COMMIT');

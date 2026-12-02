@@ -107,6 +107,34 @@ const DatHangThanhCong = () => {
           )}
         </div>
 
+        {/* SHOP BỊ BỎ KHỎI ĐƠN: nói rõ để khách không tưởng đã đặt được */}
+        {Array.isArray(state.shopBiBo) && state.shopBiBo.length > 0 && (
+          <div className="bg-white rounded-3xl shadow-sm border-2 border-amber-300 mt-6 p-6">
+            <h2 className="text-lg font-bold text-[#0F172A] flex items-center gap-2">
+              <span className="material-symbols-outlined text-amber-600">
+                info
+              </span>
+              Chưa đặt được {state.shopBiBo.length} shop
+            </h2>
+            <p className="text-sm text-[#64748B] mt-1">
+              Các shop dưới đây không giao được tới địa chỉ bạn chọn. Sản phẩm
+              vẫn còn trong giỏ hàng để bạn đổi địa chỉ rồi đặt lại.
+            </p>
+            <div className="divide-y divide-[#F1F5F9] mt-3">
+              {state.shopBiBo.map((shop) => (
+                <div key={shop.gh_ma} className="py-3">
+                  <p className="font-bold text-[#0F172A]">
+                    {shop.gh_ten || shop.gh_ma}
+                  </p>
+                  <p className="text-sm text-amber-700 mt-0.5">
+                    {shop.message}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* HÀNH ĐỘNG */}
         <div className="flex flex-col sm:flex-row gap-3 mt-6">
           <button

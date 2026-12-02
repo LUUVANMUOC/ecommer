@@ -23,6 +23,15 @@ const DatHangController = {
 
       res.status(201).json(result);
     } catch (error) {
+      // Lỗi nghiệp vụ (không phủ xã / dữ liệu đã đổi / hết hàng) phải trả
+      // đúng mã để frontend hiển thị lý do cho khách, không phải 500.
+      if (error.status && error.code) {
+        return res.status(error.status).json({
+          message: error.message,
+          code: error.code,
+          chiTiet: error.chiTiet || null,
+        });
+      }
       res.status(500).json({ message: error.message });
     }
   }

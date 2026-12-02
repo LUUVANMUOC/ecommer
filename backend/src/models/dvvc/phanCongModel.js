@@ -31,7 +31,11 @@ const PhanCongModel = {
       LEFT JOIN xaphuong x_kho ON dc_kho.xa_ma = x_kho.xa_ma
       LEFT JOIN tinhtp t_kho ON x_kho.tinh_ma = t_kho.tinh_ma
       
+      -- Lọc theo ĐVVC của KHO là chưa đủ: đơn phải do chính ĐVVC này vận
+      -- chuyển. Nếu chỉ lọc k.dvvc_ma thì đơn có dts.dvvc_ma khác (nhưng tình
+      -- cờ cùng xã) vẫn hiện ở đây, và ĐVVC này thấy đơn không phải của mình.
       WHERE k.dvvc_ma = $1
+        AND dts.dvvc_ma = $1
         AND (SELECT ttdh_ma FROM chitiettrangthaidonhang WHERE dts_ma = dts.dts_ma ORDER BY ctttdh_thoidiem DESC LIMIT 1) = 'TTDH02'
         AND NOT EXISTS (SELECT 1 FROM thongtinlayhang WHERE dts_ma = dts.dts_ma)
       ORDER BY dts.dts_ngaylap ASC

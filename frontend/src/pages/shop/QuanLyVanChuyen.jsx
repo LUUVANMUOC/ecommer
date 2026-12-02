@@ -47,12 +47,19 @@ const QuanLyVanChuyen = () => {
     fetchSettings();
   }, [fetchSettings]);
 
-  const handleToggleDVVC = (dvvc_ma) => {
-    setSelectedIds(
-      (prev) =>
-        prev.includes(dvvc_ma)
-          ? prev.filter((id) => id !== dvvc_ma) // Nếu đã chọn thì bỏ chọn
-          : [...prev, dvvc_ma], // Nếu chưa chọn thì thêm vào
+  const handleToggleDVVC = (dvvc) => {
+    // Mỗi shop chỉ chọn 1 ĐVVC (ràng buộc UNIQUE(gh_ma) ở DB).
+    // Bấm lại đúng ĐVVC đang chọn = bỏ chọn.
+    if (dvvc.khaDung === false) {
+      showToast(
+        dvvc.lyDoKhongDung ||
+          "Đơn vị vận chuyển này chưa phục vụ được địa chỉ của shop.",
+        "error",
+      );
+      return;
+    }
+    setSelectedIds((prev) =>
+      prev.includes(dvvc.DVVC_Ma) ? [] : [dvvc.DVVC_Ma],
     );
   };
 
@@ -61,12 +68,21 @@ const QuanLyVanChuyen = () => {
     try {
       await vanChuyenShopService.updateSettings(gh_ma, selectedIds);
       showToast("Lưu cấu hình thành công!");
+      // Tải lại để cờ khaDung/selectedIds khớp dữ liệu vừa ghi
+      await fetchSettings();
     } catch (err) {
       showToast(err.response?.data?.message || "Lỗi khi lưu!", "error");
     } finally {
       setSaving(false);
     }
   };
+
+  // ĐVVC đang chọn mà không còn phục vụ được xã của shop (ví dụ ĐVVC xoá kho,
+  // hoặc shop đổi địa chỉ sang xã khác). Phải cảnh báo rõ vì đơn sẽ không có
+  // kho nào đến lấy nếu để nguyên.
+  const dvvcDangChonKhongDung = allDVVC.find(
+    (d) => selectedIds.includes(d.DVVC_Ma) && d.khaDung === false,
+  );
 
   if (loading)
     return (
@@ -84,7 +100,8 @@ const QuanLyVanChuyen = () => {
               Đơn Vị Vận Chuyển
             </h2>
             <p className="text-sm text-[#64748B] mt-1">
-              Chọn các đối tác vận chuyển mà gian hàng của bạn muốn hợp tác.
+              Chọn 1 đối tác vận chuyển cho gian hàng. Chỉ những đơn vị đã có
+              kho tại khu vực của shop mới lấy được hàng.
             </p>
           </div>
           <button
@@ -110,20 +127,58 @@ const QuanLyVanChuyen = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {dvvcDangChonKhongDung && (
+          <div className="mb-5 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 flex items-start gap-3">
+            <span className="material-symbols-outlined text-amber-600">
+              warning
+            </span>
+            <div className="text-sm text-amber-800">
+              <p className="font-bold">
+                Đơn vị vận chuyển đang chọn không còn lấy được hàng của shop
+              </p>
+              <p className="mt-1">
+                {dvvcDangChonKhongDung.DVVC_Ten}:{" "}
+                {dvvcDangChonKhongDung.lyDoKhongDung ||
+                  "chưa có kho tại xã lấy hàng của shop."}{" "}
+                Đơn mới sẽ không có kho nào đến lấy cho tới khi bạn chọn đơn
+                vị khác.
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div
+          role="radiogroup"
+          aria-label="Chọn đơn vị vận chuyển"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
           {allDVVC.map((dvvc) => {
             const isSelected = selectedIds.includes(dvvc.DVVC_Ma);
+            const khongDungDuoc = dvvc.khaDung === false;
             return (
               <div
                 key={dvvc.DVVC_Ma}
-                onClick={() => handleToggleDVVC(dvvc.DVVC_Ma)}
-                className={`relative bg-white rounded-2xl p-5 border-2 cursor-pointer transition-all duration-200 flex flex-col items-center text-center ${
-                  isSelected
-                    ? "border-[#2563EB] shadow-md bg-blue-50/30"
-                    : "border-[#E2E8F0] hover:border-[#2563EB]/50 shadow-sm"
+                role="radio"
+                aria-checked={isSelected}
+                aria-disabled={khongDungDuoc}
+                tabIndex={0}
+                onClick={() => handleToggleDVVC(dvvc)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleToggleDVVC(dvvc);
+                  }
+                }}
+                title={khongDungDuoc ? dvvc.lyDoKhongDung || "" : undefined}
+                className={`relative bg-white rounded-2xl p-5 border-2 transition-all duration-200 flex flex-col items-center text-center outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 ${
+                  khongDungDuoc
+                    ? "border-dashed border-[#E2E8F0] opacity-60 cursor-not-allowed"
+                    : isSelected
+                      ? "border-[#2563EB] shadow-md bg-blue-50/30 cursor-pointer"
+                      : "border-[#E2E8F0] hover:border-[#2563EB]/50 shadow-sm cursor-pointer"
                 }`}
               >
-                {/* Dấu check góc trên bên phải */}
+                {/* Dấu check góc trên bên phải: chỉ chọn được 1 nên dùng radio */}
                 <div
                   className={`absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
                     isSelected
@@ -153,6 +208,15 @@ const QuanLyVanChuyen = () => {
                   {dvvc.DVVC_MoTa ||
                     "Đối tác vận chuyển uy tín, giao hàng nhanh chóng."}
                 </p>
+
+                {khongDungDuoc && (
+                  <p className="mt-3 text-xs font-semibold text-amber-600 flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[16px]">
+                      warning
+                    </span>
+                    {dvvc.lyDoKhongDung || "Chưa phục vụ khu vực của shop"}
+                  </p>
+                )}
               </div>
             );
           })}

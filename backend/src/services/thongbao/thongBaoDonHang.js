@@ -55,9 +55,10 @@ const guiShopMoi = async ({ dm_ma, shops = [] }) => {
 };
 
 // Sau khi shop xác nhận: báo kho phụ trách.
-// Kho phụ trách = kho có địa chỉ cùng xã với địa chỉ lấy hàng của shop.
-// Đây đúng là điều kiện đang dùng ở QuanLyKho/PhanCongModel.getPendingOrders,
-// nên đơn hiện trong "Chờ lấy hàng" của kho nào thì kho đó nhận thông báo.
+// Kho phụ trách = kho CỦA ĐÚNG ĐVVC CỦA ĐƠN có địa chỉ cùng xã với địa chỉ
+// lấy hàng của shop. Phải lọc thêm k.dvvc_ma = dts.dvvc_ma, nếu không thì kho
+// của ĐVVC khác cũng nhận thông báo và đơn hiện sai trong danh sách của họ.
+// (Đây là lỗi khiến đơn không có kho của ĐVVC bị đẩy sang kho ĐVVC khác.)
 const guiKhoLayHang = async (dts_ma) => {
   const res = await pool.query(
     `SELECT dts.dts_ma,
@@ -71,9 +72,32 @@ const guiKhoLayHang = async (dts_ma) => {
      JOIN xaphuong xa ON dc.xa_ma = xa.xa_ma
      JOIN tinhtp tinh ON xa.tinh_ma = tinh.tinh_ma
      JOIN kho k ON dc.xa_ma = (SELECT xa_ma FROM diachi WHERE dc_ma = k.dc_ma)
+              AND k.dvvc_ma = dts.dvvc_ma
      WHERE dts.dts_ma = $1`,
     [dts_ma],
   );
+
+  // Lưới an toàn: ĐVVC của đơn không có kho tại xã lấy hàng -> không có ai
+  // nhận thông báo. Đơn sẽ nằm im ở TTDH02. Trước đây trường hợp này bị che
+  // mất vì join không lọc dvvc_ma nên vẫn ra kho của ĐVVC khác.
+  // Bình thường không xảy ra (đã chặn từ lúc tính phí / đặt hàng), nhưng vẫn
+  // phải báo rõ nếu ĐVVC xoá kho sau khi đơn đã được đặt.
+  if (res.rows.length === 0) {
+    const don = await pool.query(
+      `SELECT dts.dvvc_ma, dc.xa_ma
+       FROM donhangtheoshop dts
+       LEFT JOIN diachi dc ON dts.dc_layhangma = dc.dc_ma
+       WHERE dts.dts_ma = $1`,
+      [dts_ma],
+    );
+    const d = don.rows[0] || {};
+    console.error(
+      `❌ [KHÔNG CÓ KHO LẤY HÀNG] Đơn ${dts_ma} dùng ĐVVC ${d?.dvvc_ma || '?'} ` +
+        `nhưng ĐVVC này không có kho tại xã ${d?.xa_ma || '?'}. ` +
+        'Đơn sẽ không được kho nào lấy. Cần bổ sung kho cho ĐVVC hoặc đổi ĐVVC cho shop.',
+    );
+    return [];
+  }
 
   // Cùng 1 kho có thể lặp nhiều dòng -> chỉ gửi 1 lần/kho
   const theoKho = new Map();

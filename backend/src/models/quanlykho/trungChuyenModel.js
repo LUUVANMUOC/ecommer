@@ -19,8 +19,14 @@ const TrungChuyenModel = {
       LEFT JOIN xaphuong x_shop ON dc_shop.xa_ma = x_shop.xa_ma
       LEFT JOIN tinhtp t_shop ON x_shop.tinh_ma = t_shop.tinh_ma
       JOIN donhangkhachmua dm ON dts.dm_ma = dm.dm_ma JOIN thongtinnhanhang ttnh ON dm.ttnh_ma = ttnh.ttnh_ma JOIN diachi dc_kh ON ttnh.dc_ma = dc_kh.dc_ma
+      -- Kho đích phải là kho CỦA ĐÚNG ĐVVC CỦA ĐƠN. Thiếu điều kiện này,
+      -- đơn sẽ bị gán sang kho đích của ĐVVC khác (cùng xã) và đi sai tuyến.
       JOIN kho k_den ON dc_kh.xa_ma = (SELECT xa_ma FROM diachi WHERE dc_ma = k_den.dc_ma)
+                    AND k_den.dvvc_ma = dts.dvvc_ma
       JOIN kho k_di ON k_di.kho_ma = $1
+      -- Kho đi cũng phải thuộc ĐVVC của đơn, nếu không thì kho này đang thấy
+      -- đơn không phải do mình vận chuyển.
+      AND k_di.dvvc_ma = dts.dvvc_ma
       LEFT JOIN diachi dc_di ON k_di.dc_ma = dc_di.dc_ma
       LEFT JOIN xaphuong x_di ON dc_di.xa_ma = x_di.xa_ma
       LEFT JOIN tinhtp t_di ON x_di.tinh_ma = t_di.tinh_ma

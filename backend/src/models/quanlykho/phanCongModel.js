@@ -27,8 +27,12 @@ const QLKPhanCongModel = {
       LEFT JOIN xaphuong x_shop ON dc.xa_ma = x_shop.xa_ma
       LEFT JOIN tinhtp t_shop ON x_shop.tinh_ma = t_shop.tinh_ma
       
-      -- Đảm bảo địa chỉ lấy hàng (Shop) cùng Xã với Kho hiện tại
+      -- Đảm bảo địa chỉ lấy hàng (Shop) cùng Xã với Kho hiện tại,
+      -- VÀ kho phải thuộc đúng ĐVVC mà đơn đã chọn. Thiếu điều kiện thứ hai
+      -- thì đơn không có kho của ĐVVC mình vẫn hiện trong "Chờ lấy hàng" của
+      -- kho thuộc ĐVVC khác (bug đơn DTS0000006).
       JOIN kho k ON dc.xa_ma = (SELECT xa_ma FROM diachi WHERE dc_ma = k.dc_ma)
+                AND k.dvvc_ma = dts.dvvc_ma
       LEFT JOIN diachi dc_kho ON k.dc_ma = dc_kho.dc_ma
       LEFT JOIN xaphuong x_kho ON dc_kho.xa_ma = x_kho.xa_ma
       LEFT JOIN tinhtp t_kho ON x_kho.tinh_ma = t_kho.tinh_ma

@@ -6,6 +6,42 @@ const {
   loTrinhDayDu,
 } = require('../common/loTrinhVanChuyen');
 
+// Chốt chặn: đơn chỉ được sang TTDH02 khi ĐVVC của đơn CÒN kho tại xã lấy hàng.
+//
+// Nếu bỏ qua bước này, trường hợp ĐVVC xoá kho (hoặc shop đổi địa chỉ sang xã
+// khác) sau khi khách đặt sẽ tạo ra đơn kẹt: shop xác nhận xong, không kho nào
+// nhận được thông báo lấy hàng, đơn nằm im ở TTDH02 và khách cũng không huỷ
+// được nữa (huỷ chỉ cho phép ở TTDH01).
+//
+// Trả về { dts_ma, dvvc_ma, xa_ma, xa_ten, tinh_ten } của các đơn KHÔNG hợp lệ.
+const timDonMatKho = async (client, danh_sach) => {
+  if (!danh_sach.length) return [];
+  const res = await client.query(
+    `SELECT dts.dts_ma, dts.dvvc_ma, dc.xa_ma,
+            x.xa_ten, t.tinh_ten
+     FROM donhangtheoshop dts
+     LEFT JOIN diachi dc ON dts.dc_layhangma = dc.dc_ma
+     LEFT JOIN xaphuong x ON dc.xa_ma = x.xa_ma
+     LEFT JOIN tinhtp t ON x.tinh_ma = t.tinh_ma
+     WHERE dts.dts_ma = ANY($1::varchar[])
+       AND NOT EXISTS (
+         SELECT 1
+         FROM kho k
+         JOIN diachi kd ON k.dc_ma = kd.dc_ma
+         WHERE k.dvvc_ma = dts.dvvc_ma
+           AND kd.xa_ma = dc.xa_ma
+       )
+     ORDER BY dts.dts_ma`,
+    [danh_sach],
+  );
+  return res.rows;
+};
+
+const moTaDonMatKho = (r) =>
+  `${r.dts_ma} (ĐVVC ${r.dvvc_ma} không có kho tại ` +
+  `${r.xa_ten || r.xa_ma || 'xã lấy hàng'}` +
+  `${r.tinh_ten ? ', ' + r.tinh_ten : ''})`;
+
 const DonHangShopModel = {
   getOrdersByShop: async (gh_ma) => {
     const query = `
@@ -53,8 +89,29 @@ const DonHangShopModel = {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      // Khoá dòng đơn để 2 tab không xác nhận cùng lúc (nếu không, cả 2 thấy
+      // TTDH01 rồi cùng ghi thêm 1 dòng TTDH02).
+      const donRes = await client.query(
+        `SELECT dts_ma FROM donhangtheoshop WHERE dts_ma = $1 FOR UPDATE`,
+        [dts_ma],
+      );
+      if (donRes.rowCount === 0) throw new Error('Không tìm thấy đơn hàng.');
       const statusRes = await client.query(`SELECT ttdh_ma FROM chitiettrangthaidonhang WHERE dts_ma = $1 ORDER BY ctttdh_thoidiem DESC LIMIT 1`, [dts_ma]);
       if (statusRes.rows[0]?.ttdh_ma !== 'TTDH01') throw new Error("Chỉ có thể xác nhận đơn hàng đang ở trạng thái 'Chờ Xác Nhận'.");
+
+      // ĐVVC mất kho sau khi khách đặt -> không xác nhận, vì xác nhận xong
+      // đơn sẽ kẹt ở TTDH02 mà không kho nào lấy được (xem timDonMatKho).
+      const matKho = await timDonMatKho(client, [dts_ma]);
+      if (matKho.length > 0) {
+        const error = new Error(
+          `Không xác nhận được: ${moTaDonMatKho(matKho[0])}. ` +
+            'Báo quản trị bổ sung kho cho đơn vị vận chuyển hoặc đổi ĐVVC cho shop trước.',
+        );
+        error.status = 422;
+        error.code = 'KHONG_PHU_XA';
+        throw error;
+      }
+
       await client.query(`INSERT INTO chitiettrangthaidonhang (dts_ma, ttdh_ma, ctttdh_thoidiem, ctttdh_ghichu) VALUES ($1, 'TTDH02', NOW(), 'Shop đã xác nhận đơn hàng')`, [dts_ma]);
       await client.query('COMMIT');
       return { message: "Xác nhận đơn hàng thành công!" };
@@ -103,6 +160,20 @@ const DonHangShopModel = {
           .filter(Boolean)
           .join('; ');
         throw new Error(`Không thể xác nhận cả lô. ${chiTiet}`);
+      }
+
+      // Cùng lý do như confirmOrder: đơn mà ĐVVC đã mất kho thì xác nhận
+      // xong sẽ kẹt ở TTDH02. Chặn cả lô để không tạo ra đơn mồ côi.
+      const matKho = await timDonMatKho(client, danh_sach);
+      if (matKho.length > 0) {
+        const error = new Error(
+          `Không xác nhận được vì ĐVVC không còn kho lấy hàng: ` +
+            `${matKho.map(moTaDonMatKho).join('; ')}. ` +
+            'Báo quản trị bổ sung kho hoặc đổi ĐVVC cho shop.',
+        );
+        error.status = 422;
+        error.code = 'KHONG_PHU_XA';
+        throw error;
       }
 
       await client.query(
