@@ -146,16 +146,28 @@ const whiteList = [
 // để không phải sửa code mỗi lần thêm domain (ví dụ Expo web khi phát triển app mobile).
 const extraOrigins = (process.env.CORS_EXTRA_ORIGINS || '')
   .split(',')
-  .map((s) => s.trim())
+  .map((s) => s.trim().replace(/\/+$/, '')) // bỏ "/" cuối nếu khai nhầm
   .filter(Boolean);
+
+// MỘT nguồn sự thật cho mọi nơi cần kiểm tra origin (HTTP API + Socket.IO).
+// Nhờ vậy chỉ cần khai CORS_EXTRA_ORIGINS là cả API lẫn thông báo realtime
+// cùng được phép, không còn tình trạng "API chạy nhưng socket bị chặn".
+const allowedOrigins = [...whiteList, ...extraOrigins];
+
+// Trả về origin CHUẨN nếu được phép, ngược lại null.
+// Dùng origin chuẩn (đã bỏ "/" cuối) khi trả header để trình duyệt luôn khớp.
+const resolveAllowedOrigin = (origin) => {
+  // Cho phép request không có origin (Postman, server-to-server, app native)
+  if (!origin) return true;
+  const sach = String(origin).trim().replace(/\/+$/, '');
+  return allowedOrigins.indexOf(sach) !== -1 ? sach : null;
+};
 
 const corsOptions = {
   origin: function (origin, callback) {
-    // Cho phép request không có origin (như Postman, server-to-server, app native)
-    if (!origin) return callback(null, true);
-
-    if (whiteList.indexOf(origin) !== -1 || extraOrigins.indexOf(origin) !== -1) {
-      callback(null, true);
+    const hopLe = resolveAllowedOrigin(origin);
+    if (hopLe) {
+      callback(null, hopLe);
     } else {
       callback(new Error('Not allowed by CORS'));
     }
@@ -399,9 +411,20 @@ const PORT = process.env.PORT || 8080;
 const httpServer = http.createServer(app);
 
 // 🟢 CẤU HÌNH CORS CHO SOCKET.IO
+// Dùng chung allowedOrigins với HTTP API: thêm domain qua CORS_EXTRA_ORIGINS là
+// thông báo realtime cũng được phép ngay, không cần sửa code.
 const io = new Server(httpServer, {
   cors: {
-    origin: whiteList,
+    origin: (origin, callback) => {
+      const hopLe = resolveAllowedOrigin(origin);
+      if (hopLe) {
+        // Trả origin chuẩn của request để header Access-Control-Allow-Origin
+        // luôn khớp (credentials: true không cho phép dùng "*").
+        callback(null, hopLe);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     methods: ["GET", "POST"],
     credentials: true
   },
