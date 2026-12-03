@@ -43,7 +43,6 @@ const TIEN_TO_CONG_KHAI = [
   '/api/webhook',
 
   // 3. Giám sát hệ thống
-  '/api/_debug/db',
   '/api/health/storage',
 ];
 
@@ -110,14 +109,33 @@ const layToken = (req) => {
   return null;
 };
 
+// Gắn req.user nếu request có token hợp lệ; không báo lỗi khi thiếu/sai token.
+// Dùng cho các API công khai vẫn muốn biết người gọi là ai (ví dụ /health/storage).
+const ganUserNeuCoToken = (req) => {
+  const token = layToken(req);
+  if (!token) return;
+  try {
+    const duLieu = jwt.verify(token, process.env.JWT_SECRET);
+    if (duLieu && duLieu.id) req.user = duLieu;
+  } catch {
+    // Token hỏng/hết hạn: với API công khai coi như khách vãng lai.
+  }
+};
+
 const xacThucJWT = (req, res, next) => {
   // Trình duyệt gửi preflight OPTIONS — luôn cho qua để CORS xử lý.
   if (req.method === 'OPTIONS') return next();
 
-  // Công tắc khẩn cấp đang tắt -> không bắt buộc đăng nhập.
-  if (!dangBatBuoc()) return next();
+  if (laCongKhai(req)) {
+    ganUserNeuCoToken(req);
+    return next();
+  }
 
-  if (laCongKhai(req)) return next();
+  // Công tắc khẩn cấp đang tắt -> không bắt buộc đăng nhập.
+  if (!dangBatBuoc()) {
+    ganUserNeuCoToken(req);
+    return next();
+  }
 
   const token = layToken(req);
   if (!token) {

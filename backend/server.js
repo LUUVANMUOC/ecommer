@@ -183,56 +183,21 @@ app.use(express.json());
 // Mọi API trừ danh sách công khai trong middleware đều phải có token hợp lệ.
 // Tắt khẩn cấp bằng biến môi trường AUTH_ENFORCE=false (không cần sửa code).
 app.use('/api', require('./src/middlewares/xacThucJWT'));
-// ===== DEBUG TẠM: chỉ bật ở môi trường phát triển, production trả 404 =====
-const choPhepDebugDb = String(process.env.NODE_ENV || 'development').toLowerCase() !== 'production';
-app.get('/api/_debug/db', async (req, res) => {
-  if (!choPhepDebugDb) {
-    return res.status(404).json({ message: 'Không tìm thấy.' });
-  }
-  const batDau = Date.now();
-  try {
-    const r = await pool.query('SELECT NOW() AS now, current_database() AS db, version() AS v');
-    res.json({
-      ok: true,
-      ms: Date.now() - batDau,
-      db: r.rows[0].db,
-      now: r.rows[0].now,
-      version: r.rows[0].v,
-      host: process.env.DATABASE_URL
-        ? String(process.env.DATABASE_URL).replace(/^.*@/, '').replace(/\/.*$/, '')
-        : `${process.env.DB_HOST || '(trống)'}:${process.env.DB_PORT || '5432'}`,
-      node: process.version,
-    });
-  } catch (e) {
-    res.status(500).json({
-      ok: false,
-      ms: Date.now() - batDau,
-      host: process.env.DATABASE_URL
-        ? String(process.env.DATABASE_URL).replace(/^.*@/, '').replace(/\/.*$/, '')
-        : `${process.env.DB_HOST || '(trống)'}:${process.env.DB_PORT || '5432'}`,
-      node: process.version,
-      code: e.code,
-      message: e.message,
-      errors: Array.isArray(e.errors)
-        ? e.errors.map((x) => ({
-            code: x.code,
-            message: x.message,
-            syscall: x.syscall,
-            address: x.address,
-            port: x.port,
-          }))
-        : undefined,
-      stack: e.stack,
-    });
-  }
-});
 // ===== KIỂM TRA KHO ẢNH: ghi thử 1 file nhỏ vào bucket rồi xoá ngay =====
+// Endpoint này công khai (Render healthcheck) nên khi KHÔNG có token chỉ trả
+// trạng thái ok/ms; chi tiết bucket/chồng lỗi chỉ trả cho người đã đăng nhập.
 app.get('/api/health/storage', async (req, res) => {
   const batDau = Date.now();
   try {
     const truoc = storageAnh.thongTin();
     const thu = await storageAnh.thuGhi();
     const sau = storageAnh.thongTin();
+    if (!req.user) {
+      return res.status(thu.ok ? 200 : 500).json({
+        ok: thu.ok,
+        ms: Date.now() - batDau,
+      });
+    }
     res.status(thu.ok ? 200 : 500).json({
       ok: thu.ok,
       ms: Date.now() - batDau,
@@ -241,7 +206,12 @@ app.get('/api/health/storage', async (req, res) => {
       thuGhi: thu,
     });
   } catch (e) {
-    res.status(500).json({ ok: false, ms: Date.now() - batDau, message: e.message, stack: e.stack });
+    const body = { ok: false, ms: Date.now() - batDau };
+    if (req.user) {
+      body.message = e.message;
+      body.stack = e.stack;
+    }
+    res.status(500).json(body);
   }
 });
 // ================= 5. KHAI BÁO ROUTES =================

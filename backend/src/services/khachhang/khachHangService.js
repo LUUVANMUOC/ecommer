@@ -51,7 +51,10 @@ const KhachHangService = {
     return await KhachHangModel.deleteBankAccount(kh_ma);
   },
   changePassword: async (kh_ma, oldPassword, newPassword) => {
-    const existing = await KhachHangModel.getProfile(kh_ma);
+    // ⚠️ Phải lấy hash qua getHashPass: getProfile KHÔNG select kh_hashpass nên
+    // trước đây bcrypt.compare() luôn nhận undefined -> mọi lần đổi mật khẩu đều
+    // báo "Mật khẩu hiện tại không đúng!" dù nhập đúng.
+    const existing = await KhachHangModel.getHashPass(kh_ma);
     if (!existing) throw new Error('Không tìm thấy khách hàng!');
 
     // Kiểm tra mật khẩu cũ

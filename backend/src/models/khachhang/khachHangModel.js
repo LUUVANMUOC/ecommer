@@ -51,6 +51,14 @@ const KhachHangModel = {
     return res.rows[0];
   },
 
+  // ✅ Chỉ lấy hash mật khẩu — dùng riêng cho luồng đổi mật khẩu.
+  // Không gộp vào getProfile vì getProfile được trả thẳng ra client.
+  getHashPass: async (kh_ma) => {
+    const query = 'SELECT kh_ma, kh_hashpass FROM khachhang WHERE kh_ma = $1';
+    const res = await pool.query(query, [kh_ma]);
+    return res.rows[0];
+  },
+
   // ✅ Cập nhật thông tin cơ bản
   updateProfile: async (kh_ma, data) => {
     const query = `
