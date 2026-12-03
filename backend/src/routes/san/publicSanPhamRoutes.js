@@ -11,6 +11,9 @@ const PublicNoiBatController = require('../../controllers/san/publicNoiBatContro
 // 0. Khối nổi bật cho trang /san-pham
 router.get('/noi-bat', PublicNoiBatController.getNoiBat);
 
+// Tim kiem bang AI cho trang /san-pham: ?q=...&page=1&limit=20&sort=newest
+router.get('/ai-search', PublicSanPhamController.aiSearch);
+
 // 1. Route Lịch sử xem và Ghi nhận view
 router.post('/record-view', PublicSanPhamController.recordView);
 router.get('/lich-su-xem/:kh_ma', PublicSanPhamController.getViewHistory);

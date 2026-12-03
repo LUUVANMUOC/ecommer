@@ -35,6 +35,19 @@ const publicSanPhamService = {
   getNoiBat: (limit = 10) =>
     axiosClient.get("/san-pham/noi-bat", { params: { limit } }),
 
+  /**
+   * Tìm kiếm bằng AI cho trang /san-pham.
+   * Backend dùng AI sinh bộ lọc rồi query DB; nếu AI lỗi hoặc không khớp
+   * thì tự fallback về tìm kiếm SQL theo đúng câu khách gõ.
+   *
+   * params: { q, page?, limit?, sort? }
+   * Trả về: { data, total, page, limit, ai: { keywords, gia_min, gia_max, dmsp_ma, fallback } }
+   */
+  aiSearch: (params) =>
+    axiosClient.get("/san-pham/ai-search", {
+      params: normalizeShopParams(params),
+    }),
+
   getDetail: (sp_ma) => {
     return axiosClient.get(`/san-pham/${sp_ma}`);
   },

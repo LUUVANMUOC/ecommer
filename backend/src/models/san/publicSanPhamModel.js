@@ -92,6 +92,199 @@ const PublicSanPhamModel = {
     return { data: result.rows, total: parseInt(countRes.rows[0].count), page, limit };
   },
 
+  /**
+   * Tìm kiếm nâng cao: nhận bộ lọc do AI sinh ra.
+   * - keywords : nhiều từ khoá, khớp gần đúng trên tên / mô tả / danh mục
+   * - gia_min  : giá thấp nhất của sản phẩm >= mức này
+   * - gia_max  : giá thấp nhất của sản phẩm <= mức này (tức có phân loại trong ngân sách)
+   * - dmsp_ma  : giới hạn theo 1 danh mục
+   *
+   * Trả về cùng cấu trúc với getAllActive để frontend dùng chung.
+   */
+  searchWithFilters: async ({
+    keywords = [],
+    gia_min = null,
+    gia_max = null,
+    dmsp_ma = "",
+    brand = "",
+    sort = "newest",
+    page = 1,
+    limit = 20,
+  } = {}) => {
+    const dsTuKhoa = (Array.isArray(keywords) ? keywords : [])
+      .map((k) => String(k || '').trim())
+      .filter(Boolean)
+      .slice(0, 5);
+
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const offset = (pageNum - 1) * limitNum;
+
+    // Không có từ khoá thì không nên gọi hàm này (nơi gọi đã fallback),
+    // nhưng vẫn xử lý an toàn: trả rỗng thay vì quét cả bảng.
+    if (dsTuKhoa.length === 0 && !gia_min && !gia_max && !dmsp_ma && !brand) {
+      return { data: [], total: 0, page: pageNum, limit: limitNum };
+    }
+
+    // ----- Dựng điều kiện WHERE dùng chung cho list và count -----
+    const where = [];
+    const params = [];
+    let i = 1;
+    // Chỉ số tham số mảng từ khóa (dùng lại cho ORDER BY xếp hạng liên quan)
+    let chiSoTuKhoa = null;
+
+    if (dsTuKhoa.length > 0) {
+      chiSoTuKhoa = i;
+      // Ưu tiên khớp trên TÊN sản phẩm / tên danh mục. Không tính sp_mota vì
+      // mô tả chứa rất nhiều từ ngữ, dễ kéo về sản phẩm không liên quan.
+      where.push(
+        `(sp.sp_ten ILIKE ANY($${i}) OR dm.dmsp_ten ILIKE ANY($${i}))`,
+      );
+      params.push(dsTuKhoa.map((k) => `%${k}%`));
+      i++;
+    }
+
+    if (dmsp_ma) {
+      // AI đã xác định danh mục: chấp nhận sản phẩm đúng danh mục HOẶC khớp
+      // từ khóa. Dùng OR để tránh AND quá chặt làm rỗng kết quả.
+      if (chiSoTuKhoa !== null) {
+        // Điều kiện từ khóa vừa push ở trên, đổi AND thành OR với danh mục
+        const dieuKienTuKhoa = where.pop();
+        where.push(`(sp.dmsp_ma = $${i} OR ${dieuKienTuKhoa})`);
+      } else {
+        where.push(`sp.dmsp_ma = $${i}`);
+      }
+      params.push(dmsp_ma);
+      i++;
+    }
+
+    if (brand) {
+      where.push(`th.th_ma = $${i}`);
+      params.push(brand);
+      i++;
+    }
+
+    // ----- Lọc theo khoảng giá: so trên giá thấp nhất của sản phẩm -----
+    const having = [];
+    if (gia_min) {
+      having.push(`MIN(av.ctsp_gianban) >= $${i}`);
+      params.push(gia_min);
+      i++;
+    }
+    if (gia_max) {
+      having.push(`MIN(av.ctsp_gianban) <= $${i}`);
+      params.push(gia_max);
+      i++;
+    }
+
+    const whereSql = where.length ? `AND ${where.join(' AND ')}` : '';
+    const havingSql = having.length ? `HAVING ${having.join(' AND ')}` : '';
+
+    const approved = `
+      WITH approved_variants AS (
+        SELECT ctsp.sp_ma, ctsp.ctsp_ma, ctsp.ctsp_gianban,
+               (SELECT hasp_link FROM hinhanhsanpham WHERE ctsp_ma = ctsp.ctsp_ma ORDER BY hasp_laanhchinh DESC LIMIT 1) AS image
+        FROM chitietsanpham ctsp
+        JOIN LATERAL (
+            SELECT ttctsp_ma FROM chitiettrangthaisanpham
+            WHERE ctsp_ma = ctsp.ctsp_ma ORDER BY ctttsp_thoidiem DESC LIMIT 1
+        ) status ON true
+        WHERE status.ttctsp_ma = 'TTCTSP0002' AND ctsp.ctsp_soluongton > 0
+      )
+    `;
+
+    const groupBy = `
+      GROUP BY
+        sp.sp_ma, sp.sp_ten, sp.sp_mota, sp.sp_luotmua, sp.sp_diemdanhgiatrungbinh,
+        th.th_ma, th.th_ten, dm.dmsp_ma, dm.dmsp_ten
+    `;
+
+    let orderBy = 'sp.sp_ma DESC';
+    if (sort === 'price_asc') orderBy = 'min_price ASC, sp.sp_ma DESC';
+    else if (sort === 'price_desc') orderBy = 'max_price DESC, sp.sp_ma DESC';
+    else if (sort === 'popular') orderBy = 'sp.sp_luotmua DESC, sp.sp_ma DESC';
+    else if (chiSoTuKhoa !== null) {
+      // "newest" + có từ khóa: xếp sản phẩm khớp nhiều từ khóa trong TÊN lên trước
+      orderBy = `(
+        SELECT COUNT(*) FROM unnest($${chiSoTuKhoa}::text[]) AS kw
+        WHERE sp.sp_ten ILIKE kw
+      ) DESC, sp.sp_ma DESC`;
+    }
+
+    const listQuery = `
+      ${approved}
+      SELECT
+        sp.sp_ma, sp.sp_ten, sp.sp_mota, sp.sp_luotmua, sp.sp_diemdanhgiatrungbinh,
+        th.th_ma, th.th_ten,
+        dm.dmsp_ma, dm.dmsp_ten,
+        MIN(av.ctsp_gianban) AS min_price, MAX(av.ctsp_gianban) AS max_price,
+        (SELECT image FROM approved_variants WHERE sp_ma = sp.sp_ma AND image IS NOT NULL LIMIT 1) AS cover_image,
+        MIN(av.ctsp_ma) AS first_variant_id
+      FROM sanpham sp
+      JOIN approved_variants av ON sp.sp_ma = av.sp_ma
+      LEFT JOIN thuonghieu th ON sp.th_ma = th.th_ma
+      LEFT JOIN danhmucsanpham dm ON sp.dmsp_ma = dm.dmsp_ma
+      WHERE 1=1
+      ${whereSql}
+      ${groupBy}
+      ${havingSql}
+      ORDER BY ${orderBy}
+      LIMIT $${i} OFFSET $${i + 1}
+    `;
+
+    const countQuery = `
+      ${approved}
+      SELECT COUNT(*)::int AS count FROM (
+        SELECT sp.sp_ma
+        FROM sanpham sp
+        JOIN approved_variants av ON sp.sp_ma = av.sp_ma
+        LEFT JOIN thuonghieu th ON sp.th_ma = th.th_ma
+        LEFT JOIN danhmucsanpham dm ON sp.dmsp_ma = dm.dmsp_ma
+        WHERE 1=1
+        ${whereSql}
+        ${groupBy}
+        ${havingSql}
+      ) t
+    `;
+
+    const [listRes, countRes] = await Promise.all([
+      pool.query(listQuery, [...params, limitNum, offset]),
+      pool.query(countQuery, params),
+    ]);
+
+    return {
+      data: listRes.rows,
+      total: parseInt(countRes.rows[0]?.count, 10) || 0,
+      page: pageNum,
+      limit: limitNum,
+    };
+  },
+
+  /**
+   * Danh mục thật đang có sản phẩm bán được (còn hàng + đã duyệt).
+   * Dùng để đưa vào prompt AI, tránh AI bịa mã danh mục không tồn tại.
+   */
+  getDanhMucDangBan: async ({ limit = 80 } = {}) => {
+    const result = await pool.query(
+      `
+      SELECT dm.dmsp_ma, dm.dmsp_ten, COUNT(DISTINCT sp.sp_ma)::int AS so_san_pham
+      FROM danhmucsanpham dm
+      JOIN sanpham sp ON sp.dmsp_ma = dm.dmsp_ma
+      JOIN chitietsanpham ctsp ON ctsp.sp_ma = sp.sp_ma
+      JOIN LATERAL (
+          SELECT ttctsp_ma FROM chitiettrangthaisanpham
+          WHERE ctsp_ma = ctsp.ctsp_ma ORDER BY ctttsp_thoidiem DESC LIMIT 1
+      ) status ON true
+      WHERE status.ttctsp_ma = 'TTCTSP0002' AND ctsp.ctsp_soluongton > 0
+      GROUP BY dm.dmsp_ma, dm.dmsp_ten
+      ORDER BY so_san_pham DESC, dm.dmsp_ten ASC
+      LIMIT $1
+      `,
+      [Math.min(200, Math.max(1, parseInt(limit, 10) || 80))],
+    );
+    return result.rows;
+  },
+
   getProductDetail: async (sp_ma) => {
     const productQuery = `
       SELECT 

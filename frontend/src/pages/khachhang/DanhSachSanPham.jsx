@@ -62,6 +62,30 @@ const parseListResponse = (payload) => {
   return { data, total, totalPages };
 };
 
+/* ---------- Mô tả bộ lọc AI đã hiểu, dạng "laptop · 0 – 20 triệu" ---------- */
+const moTaBoLocAI = (ai) => {
+  if (!ai) return [];
+  const phan = [];
+
+  const tuKhoa = Array.isArray(ai.keywords)
+    ? ai.keywords.filter((k) => String(k || "").trim())
+    : [];
+  if (tuKhoa.length) phan.push(tuKhoa.map((k) => `"${k}"`).join(", "));
+
+  const min = Number(ai.gia_min);
+  const max = Number(ai.gia_max);
+  if (Number.isFinite(min) && min > 0 && Number.isFinite(max) && max > 0) {
+    phan.push(`${money(min)} – ${money(max)}`);
+  } else if (Number.isFinite(max) && max > 0) {
+    phan.push(`dưới ${money(max)}`);
+  } else if (Number.isFinite(min) && min > 0) {
+    phan.push(`trên ${money(min)}`);
+  }
+
+  return phan;
+};
+
+
 /* ---------- Khối cuộn ngang dùng chung ---------- */
 const SectionRow = ({
   icon,
@@ -317,6 +341,9 @@ const DanhSachSanPham = () => {
       search: (searchParams.get("search") || "").trim(),
       brand: searchParams.get("brand") || "",
       sort: SORT_VALUES.includes(sort) ? sort : "newest",
+      // ai=1: lần tìm này do khách bấm Enter/kính lúp → cho AI phân tích.
+      // Gõ phím (debounce) luôn để ai=0 để tìm SQL ngay, không tốn phí.
+      ai: searchParams.get("ai") === "1",
     };
   }, [searchParams]);
 
@@ -331,6 +358,8 @@ const DanhSachSanPham = () => {
           const search = (patch.search ?? prev.get("search") ?? "").trim();
           const brand = patch.brand ?? prev.get("brand") ?? "";
           const sort = patch.sort ?? prev.get("sort") ?? "newest";
+          // Mặc định: tắt AI. Chỉ bật khi lần gọi này yêu cầu rõ ràng.
+          const ai = patch.ai ?? (search ? prev.get("ai") === "1" : false);
 
           if (page > 1) next.set("page", String(page));
           else next.delete("page");
@@ -346,6 +375,9 @@ const DanhSachSanPham = () => {
           } else {
             next.delete("sort");
           }
+
+          if (ai && search) next.set("ai", "1");
+          else next.delete("ai");
 
           return next;
         },
@@ -371,6 +403,8 @@ const DanhSachSanPham = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // Thông tin AI đã hiểu gì cho lần tìm hiện tại (null = tìm SQL thường)
+  const [aiInfo, setAiInfo] = useState(null);
 
   // 3 khối nổi bật
   const [noiBat, setNoiBat] = useState({
@@ -406,7 +440,12 @@ const DanhSachSanPham = () => {
   }, []);
 
   /* ================= TẢI DANH SÁCH SẢN PHẨM ================= */
-  const cacheKey = buildKey(query.page, query.search, query.brand, query.sort);
+  const cacheKey = `${buildKey(
+    query.page,
+    query.search,
+    query.brand,
+    query.sort,
+  )}|${query.ai ? "ai" : "sql"}`;
 
   useEffect(() => {
     let alive = true;
@@ -417,6 +456,7 @@ const DanhSachSanPham = () => {
       setProducts(cached.data);
       setTotal(cached.total);
       setTotalPages(cached.totalPages);
+      setAiInfo(cached.ai ?? null);
       setLoading(false);
       setRefreshing(true);
     } else {
@@ -424,21 +464,37 @@ const DanhSachSanPham = () => {
       setProducts([]);
     }
 
-    publicSanPhamService
-      .getAll({
-        page: query.page,
-        limit: ITEMS_PER_PAGE,
-        search: query.search,
-        brand: query.brand,
-        sort: query.sort,
-      })
+    // ai=1 & có từ khóa → nhờ backend phân tích bằng AI; còn lại dùng SQL thường.
+    const dungAI = query.ai && Boolean(query.search);
+
+    const request = dungAI
+      ? publicSanPhamService.aiSearch({
+          q: query.search,
+          page: query.page,
+          limit: ITEMS_PER_PAGE,
+          brand: query.brand,
+          sort: query.sort,
+        })
+      : publicSanPhamService.getAll({
+          page: query.page,
+          limit: ITEMS_PER_PAGE,
+          search: query.search,
+          brand: query.brand,
+          sort: query.sort,
+        });
+
+    request
       .then((res) => {
         if (!alive) return;
-        const parsed = parseListResponse(res.data);
+        const parsed = {
+          ...parseListResponse(res.data),
+          ai: dungAI ? res.data?.ai ?? null : null,
+        };
         listCache.set(cacheKey, parsed);
         setProducts(parsed.data);
         setTotal(parsed.total);
         setTotalPages(parsed.totalPages);
+        setAiInfo(parsed.ai);
       })
       .catch((error) => {
         if (!alive) return;
@@ -447,6 +503,7 @@ const DanhSachSanPham = () => {
           setProducts([]);
           setTotal(0);
           setTotalPages(1);
+          setAiInfo(null);
         }
       })
       .finally(() => {
@@ -458,7 +515,7 @@ const DanhSachSanPham = () => {
     return () => {
       alive = false;
     };
-  }, [cacheKey, query.page, query.search, query.brand, query.sort]);
+  }, [cacheKey, query.page, query.search, query.brand, query.sort, query.ai]);
 
   // URL có ?page vượt quá tổng số trang → đưa về trang cuối.
   useEffect(() => {
@@ -469,13 +526,16 @@ const DanhSachSanPham = () => {
   /* ================= PREFETCH TRANG KẾ ================= */
   useEffect(() => {
     if (query.page >= totalPages) return;
+    // Chế độ AI: không prefetch để tránh gọi AI thêm lần nữa (tốn phí)
+    if (query.ai) return;
 
-    const nextKey = buildKey(
+    // Khoá cache phải trùng với khoá mà effect tải danh sách dùng (có hậu tố chế độ)
+    const nextKey = `${buildKey(
       query.page + 1,
       query.search,
       query.brand,
       query.sort,
-    );
+    )}|sql`;
     if (listCache.has(nextKey)) return;
 
     const timer = window.setTimeout(() => {
@@ -496,7 +556,7 @@ const DanhSachSanPham = () => {
     }, 900);
 
     return () => window.clearTimeout(timer);
-  }, [query.page, query.search, query.brand, query.sort, totalPages]);
+  }, [query.page, query.search, query.brand, query.sort, query.ai, totalPages]);
 
   /* ================= DEBOUNCE Ô TÌM KIẾM ================= */
   useEffect(() => {
@@ -504,7 +564,8 @@ const DanhSachSanPham = () => {
     if (term === query.search) return;
 
     const timer = window.setTimeout(() => {
-      writeQuery({ search: term, page: 1 });
+      // Gõ phím: tìm SQL ngay (nhanh, miễn phí); AI chỉ chạy khi bấm Enter.
+      writeQuery({ search: term, page: 1, ai: false });
     }, SEARCH_DEBOUNCE);
 
     return () => window.clearTimeout(timer);
@@ -596,17 +657,18 @@ const DanhSachSanPham = () => {
 
   /* ================= HANDLERS ================= */
   const handleSubmitSearch = useCallback(() => {
-    writeQuery({ search: searchInput.trim(), page: 1 });
+    // Bấm Enter / kính lúp = tìm bằng AI (mặc định bật theo yêu cầu).
+    writeQuery({ search: searchInput.trim(), page: 1, ai: true });
   }, [searchInput, writeQuery]);
 
   const handleClearSearch = useCallback(() => {
     setSearchDraft({ key: location.key, value: "" });
-    writeQuery({ search: "", page: 1 });
+    writeQuery({ search: "", page: 1, ai: false });
   }, [location.key, writeQuery]);
 
   const handleClearFilters = () => {
     setSearchDraft({ key: location.key, value: "" });
-    writeQuery({ search: "", brand: "", sort: "newest", page: 1 });
+    writeQuery({ search: "", brand: "", sort: "newest", page: 1, ai: false });
   };
 
   const handlePickBrand = (th_ma) => {
@@ -828,7 +890,7 @@ const DanhSachSanPham = () => {
           </div>
 
           {query.search && (
-            <div className="mb-4 flex items-center gap-2 text-sm text-[#64748B]">
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-[#64748B]">
               <span className="material-symbols-outlined text-[18px]">
                 search
               </span>
@@ -842,6 +904,36 @@ const DanhSachSanPham = () => {
                 className="text-[#DC2626] hover:underline"
               >
                 bỏ
+              </button>
+            </div>
+          )}
+
+          {/* AI đã hiểu câu tìm kiếm thành bộ lọc nào */}
+          {query.ai && query.search && !loading && aiInfo && (
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] px-4 py-2.5 text-sm text-[#1E3A8A]">
+              <span className="material-symbols-outlined text-[18px] text-[#2563EB]">
+                {aiInfo.fallback ? "info" : "auto_awesome"}
+              </span>
+
+              {aiInfo.fallback ? (
+                <span>
+                  {aiInfo.loi
+                    ? "AI đang bận, đang tìm theo đúng từ khóa của bạn."
+                    : "AI chưa tìm thấy sản phẩm khớp, đang hiện kết quả theo từ khóa."}
+                </span>
+              ) : (
+                <>
+                  <span className="font-semibold">AI hiểu là:</span>
+                  <span>{moTaBoLocAI(aiInfo).join(" · ") || "—"}</span>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => writeQuery({ page: 1, ai: false })}
+                className="ml-auto rounded-lg border border-[#BFDBFE] bg-white px-2.5 py-1 text-xs font-semibold text-[#2563EB] hover:bg-[#DBEAFE]"
+              >
+                Tìm thường
               </button>
             </div>
           )}
