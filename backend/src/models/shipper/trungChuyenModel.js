@@ -4,12 +4,26 @@ const PhieuKhoModel = require('../quanlykho/phieuKhoModel'); // Import model Phi
 const ShipperTrungChuyenModel = {
   getDonDangTrungChuyen: async (shipper_ma) => {
     const query = `
-      SELECT ttc.dts_ma AS "DTS_Ma", ttc.ttc_thoidiemtao AS "ThoiDiemGui", dts.dts_tongtienkhachhangthanhtoan AS "TongTien", gh.gh_ten AS "TenShop",
+      SELECT ttc.dts_ma AS "DTS_Ma", ttc.ttc_thoidiemtao AS "ThoiDiemGui",
+        dts.dts_ngaylap AS "NgayLap",
+        dts.dts_tongtienhang AS "TongTienHang",
+        dts.dts_tongtienkhachhangthanhtoan AS "TongTien",
+        dts.dts_trangthaithanhtoan AS "TrangThaiThanhToan",
+        gh.gh_ten AS "TenShop", gh.gh_sdt AS "SdtShop",
         ttc.kho_di_ma AS "Kho_Di_Ma", k_di.kho_ten AS "Kho_Di_Ten",
         dc_di.dc_mota AS "Kho_Di_DiaChi", x_di.xa_ten AS "Kho_Di_Xa", t_di.tinh_ten AS "Kho_Di_Tinh",
         ttc.kho_den_ma AS "Kho_Den_Ma", k_den.kho_ten AS "Kho_Den_Ten",
         dc_den.dc_mota AS "Kho_Den_DiaChi", x_den.xa_ten AS "Kho_Den_Xa", t_den.tinh_ten AS "Kho_Den_Tinh",
-        ttnh.ttnh_diachisnapshot AS "DiaChiGiao", ttnh.ttnh_ten AS "TenKhach", ttnh.ttnh_sdt AS "SdtKhach"
+        ttnh.ttnh_diachisnapshot AS "DiaChiGiao", ttnh.ttnh_ten AS "TenKhach", ttnh.ttnh_sdt AS "SdtKhach", ttnh.ttnh_ghichu AS "GhiChuKhach",
+        (SELECT json_agg(json_build_object(
+          'TenSanPham', sp.sp_ten,
+          'TenPhanLoai', ctsp.ctsp_ten,
+          'SoLuong', ctdh.ctdh_soluong
+        ) ORDER BY sp.sp_ten)
+         FROM chitietdonhang ctdh
+         JOIN chitietsanpham ctsp ON ctdh.ctsp_ma = ctsp.ctsp_ma
+         JOIN sanpham sp ON ctsp.sp_ma = sp.sp_ma
+         WHERE ctdh.dts_ma = dts.dts_ma) AS "items"
       FROM thongtintrungchuyen ttc JOIN donhangtheoshop dts ON ttc.dts_ma = dts.dts_ma JOIN gianhang gh ON dts.gh_ma = gh.gh_ma JOIN kho k_di ON ttc.kho_di_ma = k_di.kho_ma JOIN kho k_den ON ttc.kho_den_ma = k_den.kho_ma JOIN donhangkhachmua dm ON dts.dm_ma = dm.dm_ma JOIN thongtinnhanhang ttnh ON dm.ttnh_ma = ttnh.ttnh_ma
       LEFT JOIN diachi dc_di ON k_di.dc_ma = dc_di.dc_ma
       LEFT JOIN xaphuong x_di ON dc_di.xa_ma = x_di.xa_ma
@@ -27,17 +41,33 @@ const ShipperTrungChuyenModel = {
 
   getLichSu: async (shipper_ma) => {
     const res = await pool.query(`
-      SELECT ttc.dts_ma AS "DTS_Ma", ttc.ttc_thoidiemdi AS "ThoiGian", gh.gh_ten AS "TenShop",
+      SELECT ttc.dts_ma AS "DTS_Ma", ttc.ttc_thoidiemdi AS "ThoiGian",
+        dts.dts_ngaylap AS "NgayLap",
+        dts.dts_tongtienhang AS "TongTienHang",
+        dts.dts_tongtienkhachhangthanhtoan AS "TongTien",
+        gh.gh_ten AS "TenShop", gh.gh_sdt AS "SdtShop",
         ttc.kho_di_ma AS "Kho_Di_Ma", k_di.kho_ten AS "Kho_Di_Ten",
         dc_di.dc_mota AS "Kho_Di_DiaChi", x_di.xa_ten AS "Kho_Di_Xa", t_di.tinh_ten AS "Kho_Di_Tinh",
         ttc.kho_den_ma AS "Kho_Den_Ma", k_den.kho_ten AS "Kho_Den_Ten",
         dc_den.dc_mota AS "Kho_Den_DiaChi", x_den.xa_ten AS "Kho_Den_Xa", t_den.tinh_ten AS "Kho_Den_Tinh",
-        ttc.ttc_hinhanh AS "HinhAnh", ttc.ttc_ghichu AS "GhiChu"
+        ttnh.ttnh_diachisnapshot AS "DiaChiGiao", ttnh.ttnh_ten AS "TenKhach", ttnh.ttnh_sdt AS "SdtKhach",
+        ttc.ttc_hinhanh AS "HinhAnh", ttc.ttc_ghichu AS "GhiChu",
+        (SELECT json_agg(json_build_object(
+          'TenSanPham', sp.sp_ten,
+          'TenPhanLoai', ctsp.ctsp_ten,
+          'SoLuong', ctdh.ctdh_soluong
+        ) ORDER BY sp.sp_ten)
+         FROM chitietdonhang ctdh
+         JOIN chitietsanpham ctsp ON ctdh.ctsp_ma = ctsp.ctsp_ma
+         JOIN sanpham sp ON ctsp.sp_ma = sp.sp_ma
+         WHERE ctdh.dts_ma = dts.dts_ma) AS "items"
       FROM thongtintrungchuyen ttc
       JOIN donhangtheoshop dts ON ttc.dts_ma = dts.dts_ma
       JOIN gianhang gh ON dts.gh_ma = gh.gh_ma
       JOIN kho k_di ON ttc.kho_di_ma = k_di.kho_ma
       JOIN kho k_den ON ttc.kho_den_ma = k_den.kho_ma
+      JOIN donhangkhachmua dm ON dts.dm_ma = dm.dm_ma
+      JOIN thongtinnhanhang ttnh ON dm.ttnh_ma = ttnh.ttnh_ma
       LEFT JOIN diachi dc_di ON k_di.dc_ma = dc_di.dc_ma
       LEFT JOIN xaphuong x_di ON dc_di.xa_ma = x_di.xa_ma
       LEFT JOIN tinhtp t_di ON x_di.tinh_ma = t_di.tinh_ma

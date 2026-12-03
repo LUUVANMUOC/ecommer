@@ -3,11 +3,20 @@ import { AuthContext } from "../../contexts/AuthContext";
 import shipperTrungChuyenService from "../../services/shipper/trungChuyenService";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import DateGroupedList from "../../components/common/DateGroupedList";
+import KhoiSanPhamDon from "../../components/common/KhoiSanPhamDon";
 import { formatVND } from "../../components/shop/SanPhamShared";
 import { toAssetUrl } from "../../utils/accountUtils";
 import LoTrinhVanChuyen, {
   diemKhoTuDuLieu,
 } from "../../components/common/LoTrinhVanChuyen";
+
+const telHref = (sdt) => `tel:${String(sdt || "").replace(/\s+/g, "")}`;
+
+const formatNgayLap = (value) => {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("vi-VN");
+};
 
 const formatThoiGian = (value) => {
   if (!value) return "—";
@@ -368,6 +377,20 @@ const TrungChuyen = () => {
 
                       <p>
                         <b className="text-[#334155]">Shop:</b> {o.TenShop}
+                        {o.SdtShop ? (
+                          <>
+                            {" — "}
+                            <a
+                              href={telHref(o.SdtShop)}
+                              className="font-semibold text-[#2563EB] hover:underline"
+                            >
+                              {o.SdtShop}
+                            </a>
+                          </>
+                        ) : null}
+                      </p>
+                      <p className="text-xs text-[#64748B]">
+                        <b>Lập ngày:</b> {formatNgayLap(o.NgayLap)}
                       </p>
                       <p className="text-[#64748B]">
                         <b>Khách:</b> {o.TenKhach} - {o.SdtKhach}
@@ -381,6 +404,17 @@ const TrungChuyen = () => {
                           {formatVND(o.TongTien)}
                         </span>
                       </p>
+                      {o.GhiChuKhach && (
+                        <p className="text-xs italic text-orange-500">
+                          Ghi chú khách: {o.GhiChuKhach}
+                        </p>
+                      )}
+
+                      <KhoiSanPhamDon
+                        items={o.items}
+                        gioiHan={4}
+                        className="mt-3 border-t border-[#F1F5F9] pt-3"
+                      />
                     </div>
 
                     <div className="mt-4 pt-4 border-t border-[#F1F5F9]">
@@ -427,6 +461,12 @@ const TrungChuyen = () => {
                   <p className="font-bold text-[#0F172A]">Đơn: {item.DTS_Ma}</p>
                   <p className="text-sm text-gray-500 truncate">
                     Shop: {item.TenShop}
+                    {item.SdtShop ? ` • ${item.SdtShop}` : ""}
+                  </p>
+                  <p className="text-xs text-gray-500 truncate">
+                    Khách: {item.TenKhach || "—"}
+                    {item.SdtKhach ? ` • ${item.SdtKhach}` : ""} • Lập:{" "}
+                    {formatNgayLap(item.NgayLap)}
                   </p>
                   <LoTrinhVanChuyen
                     className="mt-1.5 max-w-md"
@@ -434,6 +474,14 @@ const TrungChuyen = () => {
                     tu={diemKhoTuDuLieu(item, "Kho_Di_")}
                     den={diemKhoTuDuLieu(item, "Kho_Den_")}
                   />
+                  {Array.isArray(item.items) && item.items.length > 0 && (
+                    <p className="text-xs text-gray-400 truncate max-w-md">
+                      SP:{" "}
+                      {item.items
+                        .map((s) => `${s.TenSanPham} ×${s.SoLuong}`)
+                        .join(", ")}
+                    </p>
+                  )}
                   {item.GhiChu && (
                     <p className="text-xs text-gray-400 italic truncate">
                       {item.GhiChu}
@@ -445,6 +493,9 @@ const TrungChuyen = () => {
                 <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded">
                   Đã giao kho
                 </span>
+                <p className="text-xs font-semibold text-gray-600 mt-1">
+                  {formatVND(item.TongTien)}
+                </p>
                 <p className="text-xs text-gray-400 mt-1">
                   {formatThoiGian(item.ThoiGian)}
                 </p>
@@ -497,6 +548,10 @@ const TrungChuyen = () => {
                 <div className="max-h-36 overflow-y-auto rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2 space-y-1">
                   {selected.map((dts_ma) => {
                     const don = orders.find((o) => o.DTS_Ma === dts_ma);
+                    const soMon = (don?.items || []).reduce(
+                      (s, i) => s + Number(i.SoLuong || 0),
+                      0,
+                    );
                     return (
                       <p
                         key={dts_ma}
@@ -508,6 +563,9 @@ const TrungChuyen = () => {
                             {" "}
                             — {don.Kho_Di_Ten || "?"} → {don.Kho_Den_Ten || "?"}
                           </span>
+                        )}
+                        {soMon > 0 && (
+                          <span className="text-gray-500"> • {soMon} món</span>
                         )}
                       </p>
                     );

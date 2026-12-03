@@ -3,12 +3,90 @@ import { AuthContext } from "../../contexts/AuthContext";
 import giaoHangService from "../../services/shipper/giaoHangService";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import DateGroupedList from "../../components/common/DateGroupedList";
+import KhoiSanPhamDon from "../../components/common/KhoiSanPhamDon";
 import { formatVND } from "../../components/shop/SanPhamShared";
 import { toAssetUrl } from "../../utils/accountUtils";
 import LoTrinhVanChuyen, {
   diemKhachTuDuLieu,
   diemKhoTuDuLieu,
 } from "../../components/common/LoTrinhVanChuyen";
+
+const telHref = (sdt) => `tel:${String(sdt || "").replace(/\s+/g, "")}`;
+
+const formatDateTime = (value) => {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("vi-VN");
+};
+
+// Dòng thông tin nhãn — giá trị, dùng trong modal xác nhận
+const InfoRow = ({ icon, label, children, strong = false }) => (
+  <div className="flex items-start gap-2.5 py-1.5">
+    <span className="material-symbols-outlined mt-0.5 text-[18px] text-[#94A3B8]">
+      {icon}
+    </span>
+    <div className="min-w-0">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+        {label}
+      </p>
+      <div
+        className={`break-words text-sm ${
+          strong ? "font-bold text-[#0F172A]" : "text-[#334155]"
+        }`}
+      >
+        {children || "—"}
+      </div>
+    </div>
+  </div>
+);
+
+// Khối thông tin khách nhận hàng, dùng chung cho card và modal
+const ThongTinKhach = ({ order, compact = false }) => {
+  const daThanhToan = !!order.TrangThaiThanhToan;
+
+  return (
+    <div className={compact ? "space-y-1" : "space-y-1.5"}>
+      <p className="text-sm">
+        <b className="text-[#334155]">Khách:</b> {order.TenKhach || "—"}
+        {order.SdtKhach && (
+          <>
+            {" — "}
+            <a
+              href={telHref(order.SdtKhach)}
+              className="font-semibold text-[#2563EB] hover:underline"
+            >
+              {order.SdtKhach}
+            </a>
+          </>
+        )}
+      </p>
+      {!compact && (
+        <p className="text-sm text-[#64748B]">
+          <b>Địa chỉ giao:</b> {order.DiaChiGiao || "—"}
+        </p>
+      )}
+      <p className="text-sm">
+        <b className="text-[#334155]">
+          {daThanhToan ? "Đã thanh toán" : "Thu hộ (COD)"}:
+        </b>{" "}
+        <span className="font-bold text-[#DC2626]">
+          {formatVND(order.TongTien)}
+        </span>
+      </p>
+      {!daThanhToan && (
+        <p className="text-[11px] font-semibold text-amber-600">
+          Chưa thanh toán — thu tiền khi giao
+        </p>
+      )}
+      {order.GhiChuKhach && (
+        <p className="text-xs italic text-orange-500">
+          Ghi chú khách: {order.GhiChuKhach}
+        </p>
+      )}
+    </div>
+  );
+};
+
 
 const GiaoHang = () => {
   const { user } = useContext(AuthContext);
@@ -147,21 +225,23 @@ const GiaoHang = () => {
                     tu={diemKhoTuDuLieu(o, "Kho_")}
                     den={diemKhachTuDuLieu(o)}
                   />
-                  <p>
-                    <b className="text-[#334155]">Khách:</b> {o.TenKhach} -{" "}
-                    {o.SdtKhach}
+
+                  <p className="text-xs text-[#64748B]">
+                    <b>Shop:</b> {o.TenShop || "—"}
                   </p>
-                  <p className="text-[#64748B]">
-                    <b>Tổng tiền:</b>{" "}
-                    <span className="text-[#DC2626] font-bold">
-                      {formatVND(o.TongTien)}
-                    </span>
+                  <p className="text-xs text-[#64748B]">
+                    <b>Lập ngày:</b> {formatDateTime(o.NgayLap)}
                   </p>
-                  {o.GhiChuKhach && (
-                    <p className="text-orange-500 italic text-xs">
-                      Ghi chú: {o.GhiChuKhach}
-                    </p>
-                  )}
+
+                  <ThongTinKhach order={o} />
+
+                  <KhoiSanPhamDon
+                    items={o.items}
+                    hienAnh
+                    hienGia
+                    gioiHan={3}
+                    className="mt-3 border-t border-[#F1F5F9] pt-3"
+                  />
                 </div>
                 <div className="mt-4 pt-4 border-t border-[#F1F5F9]">
                   <button
@@ -200,10 +280,15 @@ const GiaoHang = () => {
                     <span className="material-symbols-outlined">image</span>
                   </div>
                 )}
-                <div>
+                <div className="min-w-0">
                   <p className="font-bold text-[#0F172A]">Đơn: {item.DTS_Ma}</p>
                   <p className="text-sm text-gray-500">
                     Khách: {item.TenKhach || "—"}
+                    {item.SdtKhach ? ` • ${item.SdtKhach}` : ""}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Shop: {item.TenShop || "—"} • Lập:{" "}
+                    {formatDateTime(item.NgayLap)}
                   </p>
                   <p className="text-xs font-semibold text-blue-700 mt-0.5">
                     {item.Kho_Ten || "—"} → {item.TenKhach || "Khách"}
@@ -211,12 +296,23 @@ const GiaoHang = () => {
                   <p className="text-xs text-gray-400 truncate max-w-md">
                     Giao: {item.DiaChiGiao || "—"}
                   </p>
+                  {Array.isArray(item.items) && item.items.length > 0 && (
+                    <p className="text-xs text-gray-400 truncate max-w-md">
+                      SP:{" "}
+                      {item.items
+                        .map((s) => `${s.TenSanPham} ×${s.SoLuong}`)
+                        .join(", ")}
+                    </p>
+                  )}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-right shrink-0">
                 <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">
                   Đã giao
                 </span>
+                <p className="text-xs font-semibold text-gray-600 mt-1">
+                  {formatVND(item.TongTien)}
+                </p>
                 <p className="text-xs text-gray-400 mt-1">
                   {new Date(item.ThoiGian).toLocaleTimeString("vi-VN")}
                 </p>
@@ -229,7 +325,7 @@ const GiaoHang = () => {
       {/* MODAL XÁC NHẬN GIAO HÀNG (Giữ nguyên) */}
       {selectedOrder && (
         <div className="fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-xl">
+          <div className="bg-white rounded-3xl w-full max-w-2xl overflow-hidden shadow-xl">
             <div className="p-6 border-b border-[#E2E8F0] flex justify-between items-center">
               <h3 className="text-xl font-bold text-[#0F172A]">
                 Xác Nhận Giao Hàng
@@ -241,12 +337,81 @@ const GiaoHang = () => {
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
               <LoTrinhVanChuyen
                 nhan="Chặng giao hàng (LSP03)"
                 tu={diemKhoTuDuLieu(selectedOrder, "Kho_")}
                 den={diemKhachTuDuLieu(selectedOrder)}
               />
+
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <InfoRow icon="person_pin_circle" label="Người nhận" strong>
+                  {selectedOrder.TenKhach}
+                </InfoRow>
+                <InfoRow icon="call" label="Số điện thoại">
+                  {selectedOrder.SdtKhach ? (
+                    <a
+                      href={telHref(selectedOrder.SdtKhach)}
+                      className="font-semibold text-[#2563EB] hover:underline"
+                    >
+                      {selectedOrder.SdtKhach}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                </InfoRow>
+                <InfoRow icon="home_pin" label="Địa chỉ giao" strong>
+                  {selectedOrder.DiaChiGiao}
+                </InfoRow>
+                <InfoRow icon="storefront" label="Shop">
+                  {selectedOrder.TenShop}
+                </InfoRow>
+                <InfoRow icon="event" label="Lập ngày">
+                  {formatDateTime(selectedOrder.NgayLap)}
+                </InfoRow>
+                {selectedOrder.GhiChuKhach && (
+                  <InfoRow icon="sticky_note_2" label="Ghi chú của khách">
+                    {selectedOrder.GhiChuKhach}
+                  </InfoRow>
+                )}
+              </div>
+
+              <KhoiSanPhamDon
+                items={selectedOrder.items}
+                hienAnh
+                hienGia
+                className="rounded-xl border border-[#E2E8F0] bg-white p-3"
+              />
+
+              <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5">
+                <span className="text-sm text-[#64748B]">Tiền hàng</span>
+                <span className="text-sm font-semibold text-[#334155]">
+                  {formatVND(selectedOrder.TongTienHang)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5">
+                <span className="text-sm text-[#64748B]">Phí vận chuyển</span>
+                <span className="text-sm font-semibold text-[#334155]">
+                  {formatVND(selectedOrder.TienVanChuyen)}
+                </span>
+              </div>
+              <div
+                className={`flex items-center justify-between rounded-xl border px-3 py-3 ${
+                  selectedOrder.TrangThaiThanhToan
+                    ? "border-green-200 bg-green-50"
+                    : "border-red-200 bg-red-50"
+                }`}
+              >
+                <span className="text-sm font-bold text-[#0F172A]">
+                  {selectedOrder.TrangThaiThanhToan
+                    ? "Khách đã thanh toán"
+                    : "Thu hộ khi giao (COD)"}
+                </span>
+                <span className="text-lg font-bold text-[#DC2626]">
+                  {formatVND(selectedOrder.TongTien)}
+                </span>
+              </div>
+
               <div>
                 <label className="block text-sm font-semibold mb-1">
                   Ảnh minh chứng <span className="text-red-500">*</span>

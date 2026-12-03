@@ -836,9 +836,20 @@ const DonChoLay = () => {
                               </p>
                               <p className="text-[#64748B]">
                                 <b>Người nhận:</b> {o.TenNguoiNhan}
-                                {o.SdtNguoiNhan
-                                  ? ` • ${o.SdtNguoiNhan}`
-                                  : ""}
+                                {o.SdtNguoiNhan ? (
+                                  <>
+                                    {" • "}
+                                    <a
+                                      href={telHref(o.SdtNguoiNhan)}
+                                      className="font-semibold text-[#2563EB] hover:underline"
+                                    >
+                                      {o.SdtNguoiNhan}
+                                    </a>
+                                  </>
+                                ) : null}
+                              </p>
+                              <p className="text-xs text-[#64748B]">
+                                <b>Lập ngày:</b> {formatDate(o.NgayLap)}
                               </p>
                               <p className="text-[#64748B]">
                                 <b>Tổng tiền:</b>{" "}
