@@ -32,6 +32,7 @@ const ZERO = {
   so_don: 0,
   tien_hang: 0,
   phi_san: 0,
+  giam_gia: 0,
   thuc_nhan: 0,
   da_nhan: 0,
   cho_chuyen: 0,
@@ -43,6 +44,7 @@ const cong = (rows = []) =>
       so_don: a.so_don + 1,
       tien_hang: a.tien_hang + d.tien_hang,
       phi_san: a.phi_san + d.phi_san,
+      giam_gia: a.giam_gia + d.giam_gia,
       thuc_nhan: a.thuc_nhan + d.thuc_nhan,
       da_nhan: a.da_nhan + (d.paid ? d.thuc_nhan : 0),
       cho_chuyen: a.cho_chuyen + (d.paid ? 0 : d.thuc_nhan),
@@ -127,12 +129,20 @@ const LichSuDongTien = () => {
     fetchData();
   }, [fetchData]);
 
-  // ---- Chuẩn hóa: 1 dòng / đơn, ưu tiên dòng đã thanh toán ----
+  // ---- Chuẩn hóa: 1 dòng / đơn ----
+  // Backend đã gộp theo dts_ma (mỗi đơn 1 dòng, kể cả đơn trả nhiều đợt).
+  // Ở đây vẫn dedupe phòng khi API trả dữ liệu cũ.
   const donList = useMemo(() => {
     const map = new Map();
 
     (data || []).forEach((r) => {
-      const paid = r.trang_thai_qr === "DA_THANH_TOAN";
+      const soDot = Number(r.so_dot) || 1;
+      const soDotDaThu = r.so_dot_da_thu === null || r.so_dot_da_thu === undefined
+        ? (r.trang_thai_qr === 'DA_THANH_TOAN' ? soDot : 0)
+        : Number(r.so_dot_da_thu);
+      // Đơn chỉ được coi là "đã vào tài khoản" khi tất cả các đợt đã thu.
+      const paid = soDotDaThu >= soDot;
+
       const ngay = parseDate(r.ngay_tat_toan) || parseDate(r.dts_ngaylap);
       if (!ngay) return;
 
@@ -141,8 +151,11 @@ const LichSuDongTien = () => {
         ngay,
         tien_hang: Number(r.tien_hang_goc) || 0,
         phi_san: Number(r.phi_san) || 0,
+        giam_gia: Number(r.giam_gia_shop) || 0,
         thuc_nhan: Number(r.tien_shop_nhan) || 0,
         paid,
+        so_dot: soDot,
+        so_dot_da_thu: soDotDaThu,
         ptt_ma: r.ptt_ma,
       };
 
@@ -255,6 +268,10 @@ const LichSuDongTien = () => {
     [chartList],
   );
 
+  // ---- Tiêu đề trang ----
+  // Trang này chỉ tính các đơn ĐÃ nằm trong phiếu tất toán và mốc thời gian là
+  // NGÀY KHO CHUYỂN TIỀN — khác với "Thống kê doanh thu" (mọi đơn hoàn thành,
+  // mốc là ngày hoàn thành). Vì vậy số liệu 2 trang khác nhau là đúng bản chất.
   const phamViText =
     viewMode === "nam"
       ? "toàn bộ thời gian"
@@ -329,9 +346,10 @@ const LichSuDongTien = () => {
 
     const kpiLines = [
       ["Số đơn", kpi.so_don, false],
-      ["Tiền khách trả", kpi.tien_hang, true],
+      ["Tiền hàng (gồm phí sàn)", kpi.tien_hang, true],
       ["Phí sàn", kpi.phi_san, true],
-      ["Thực nhận", kpi.thuc_nhan, true],
+      ["Giảm giá shop", kpi.giam_gia, true],
+      ["Thực nhận (tiền khách trả - phí sàn - giảm giá)", kpi.thuc_nhan, true],
       ["Đã vào tài khoản", kpi.da_nhan, true],
       ["Chờ kho chuyển", kpi.cho_chuyen, true],
     ];
@@ -349,14 +367,15 @@ const LichSuDongTien = () => {
     const kyHeaders = [
       "Kỳ",
       "Số đơn",
-      "Tiền khách trả",
+      "Tiền hàng (gồm phí sàn)",
       "Phí sàn",
+      "Giảm giá shop",
       "Thực nhận",
       "Đã vào TK",
       "Chờ chuyển",
     ];
     rows.push(kyHeaders);
-    meta.push({ type: "header", moneyCols: [3, 4, 5, 6, 7] });
+    meta.push({ type: "header", moneyCols: [3, 4, 5, 6, 7, 8] });
 
     kyList.forEach((k) => {
       rows.push([
@@ -364,22 +383,24 @@ const LichSuDongTien = () => {
         k.so_don,
         k.tien_hang,
         k.phi_san,
+        k.giam_gia,
         k.thuc_nhan,
         k.da_nhan,
         k.cho_chuyen,
       ]);
-      meta.push({ type: "data-row", moneyCols: [3, 4, 5, 6, 7] });
+      meta.push({ type: "data-row", moneyCols: [3, 4, 5, 6, 7, 8] });
     });
     rows.push([
       "TỔNG CỘNG",
       tongKy.so_don,
       tongKy.tien_hang,
       tongKy.phi_san,
+      tongKy.giam_gia,
       tongKy.thuc_nhan,
       tongKy.da_nhan,
       tongKy.cho_chuyen,
     ]);
-    meta.push({ type: "total-row", moneyCols: [3, 4, 5, 6, 7] });
+    meta.push({ type: "total-row", moneyCols: [3, 4, 5, 6, 7, 8] });
     rows.push([]);
     meta.push({ type: "blank" });
 
@@ -391,13 +412,14 @@ const LichSuDongTien = () => {
       "Kỳ",
       "Mã đơn",
       "Ngày tất toán",
-      "Tiền khách trả",
+      "Tiền hàng (gồm phí sàn)",
       "Phí sàn",
+      "Giảm giá shop",
       "Thực nhận",
       "Trạng thái",
     ];
     rows.push(ordHeaders);
-    meta.push({ type: "header", moneyCols: [4, 5, 6] });
+    meta.push({ type: "header", moneyCols: [4, 5, 6, 7] });
 
     let ordCount = 0;
     kyList.forEach((k) => {
@@ -408,10 +430,11 @@ const LichSuDongTien = () => {
           d.ngay.toLocaleDateString("vi-VN"),
           d.tien_hang,
           d.phi_san,
+          d.giam_gia,
           d.thuc_nhan,
           d.paid ? "Đã vào tài khoản" : "Chờ Kho chuyển",
         ]);
-        meta.push({ type: "data-row", moneyCols: [4, 5, 6] });
+        meta.push({ type: "data-row", moneyCols: [4, 5, 6, 7] });
         ordCount += 1;
       });
     });
@@ -425,11 +448,19 @@ const LichSuDongTien = () => {
     meta.push({ type: "blank" });
 
     rows.push([
-      "Ghi chú: mỗi đơn chỉ tính 1 lần (nếu đơn nằm trong nhiều phiếu tất toán thì lấy phiếu đã thanh toán).",
+      "Ghi chú: mỗi đơn chỉ tính 1 lần. Đơn nằm trong nhiều phiếu tất toán (trả nhiều đợt) vẫn chỉ cộng tiền 1 lần; trạng thái 'Đã vào tài khoản' chỉ khi tất cả các đợt đã thanh toán.",
     ]);
     meta.push({ type: "footer" });
     rows.push([
-      "Kỳ được xác định theo ngày tất toán của phiếu; nếu phiếu chưa có ngày tất toán thì dùng ngày đặt.",
+      "Công thức: Thực nhận = Tiền hàng - Phí sàn - Giảm giá shop.",
+    ]);
+    meta.push({ type: "footer" });
+    rows.push([
+      "Phạm vi: chỉ các đơn đã nằm trong phiếu tất toán. Kỳ tính theo ngày tất toán của phiếu; nếu chưa có ngày tất toán thì dùng ngày đặt.",
+    ]);
+    meta.push({ type: "footer" });
+    rows.push([
+      "Trang này khác 'Thống kê doanh thu' (tính mọi đơn hoàn thành, theo ngày hoàn thành) nên số liệu không bằng nhau là đúng.",
     ]);
     meta.push({ type: "footer" });
 
@@ -545,11 +576,27 @@ const LichSuDongTien = () => {
         {/* ===== Header ===== */}
         <div>
           <h1 className="text-2xl font-bold text-[#0F172A]">
-            Thống kê dòng tiền
+            Lịch sử nhận tiền từ Kho
           </h1>
           <p className="mt-1 text-sm text-[#64748B]">
-            Tiền được chuyển trực tiếp vào tài khoản ngân hàng của bạn. Chọn
-            tháng, năm và chế độ xem để theo dõi dòng tiền.
+            Chỉ gồm các đơn <strong>đã nằm trong phiếu tất toán</strong> của Kho.
+            Kỳ được tính theo <strong>ngày Kho chuyển tiền</strong>.
+          </p>
+        </div>
+
+        {/* ===== Giải thích khác biệt với trang Thống kê doanh thu ===== */}
+        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          <p className="flex items-start gap-2">
+            <span className="material-symbols-outlined text-[18px]">info</span>
+            <span>
+              Số liệu ở đây <strong>khác</strong> trang{" "}
+              <strong>Thống kê doanh thu</strong> vì hai trang trả lời hai câu hỏi
+              khác nhau: trang này đếm <em>tiền Kho đã chuyển cho bạn</em> (theo
+              ngày tất toán), còn Thống kê doanh thu đếm{" "}
+              <em>doanh số của mọi đơn đã hoàn thành</em> (theo ngày hoàn thành,
+              kể cả đơn chưa tất toán). Đơn chưa tất toán sẽ chỉ xuất hiện ở đây
+              sau khi Kho lập phiếu.
+            </span>
           </p>
         </div>
 
@@ -670,14 +717,14 @@ const LichSuDongTien = () => {
             label="Thực nhận"
             value={vnd(kpi.thuc_nhan)}
             tone="emerald"
-            hint={`${so(kpi.so_don)} đơn · ${phamViText}`}
+            hint={`Tiền hàng − phí sàn − giảm giá · ${so(kpi.so_don)} đơn`}
           />
           <Kpi
             icon="check_circle"
             label="Đã vào tài khoản"
             value={vnd(kpi.da_nhan)}
             tone="blue"
-            hint="Đơn đã thanh toán qua QR"
+            hint="Đơn đã thanh toán đủ qua QR"
           />
           <Kpi
             icon="schedule"
@@ -694,11 +741,18 @@ const LichSuDongTien = () => {
             hint="Tổng phí sàn của các đơn trong kỳ"
           />
           <Kpi
+            icon="local_offer"
+            label="Giảm giá shop"
+            value={vnd(kpi.giam_gia)}
+            tone="slate"
+            hint="Mã giảm giá do shop tự chịu"
+          />
+          <Kpi
             icon="payments"
-            label="Tiền khách trả"
+            label="Tiền hàng (gồm phí sàn)"
             value={vnd(kpi.tien_hang)}
             tone="slate"
-            hint="Tổng giá trị hàng của các đơn"
+            hint="Bằng 'Doanh thu hàng hóa' bên Thống kê doanh thu"
           />
           <Kpi
             icon="receipt_long"
@@ -785,8 +839,9 @@ const LichSuDongTien = () => {
                 <tr>
                   <th className={TH}>Kỳ</th>
                   <th className={`${TH} text-right`}>Số đơn</th>
-                  <th className={`${TH} text-right`}>Tiền khách trả</th>
+                  <th className={`${TH} text-right`}>Tiền hàng (gồm phí sàn)</th>
                   <th className={`${TH} text-right`}>Phí sàn</th>
+                  <th className={`${TH} text-right`}>Giảm giá shop</th>
                   <th className={`${TH} text-right`}>Thực nhận</th>
                   <th className={`${TH} text-right`}>Đã vào TK</th>
                   <th className={`${TH} text-right`}>Chờ chuyển</th>
@@ -815,6 +870,9 @@ const LichSuDongTien = () => {
                         <td className={`${TD} text-right text-red-500`}>
                           -{vnd(k.phi_san)}
                         </td>
+                        <td className={`${TD} text-right text-slate-500`}>
+                          -{vnd(k.giam_gia)}
+                        </td>
                         <td
                           className={`${TD} text-right font-bold text-emerald-600`}
                         >
@@ -835,7 +893,7 @@ const LichSuDongTien = () => {
 
                       {open && (
                         <tr className="bg-slate-50/70">
-                          <td colSpan={8} className="px-4 pb-4">
+                          <td colSpan={9} className="px-4 pb-4">
                             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
                               <table className="table-card w-full text-left text-sm">
                                 <thead className="border-b border-slate-200 bg-slate-50">
@@ -843,10 +901,13 @@ const LichSuDongTien = () => {
                                     <th className={TH}>Mã đơn</th>
                                     <th className={TH}>Ngày</th>
                                     <th className={`${TH} text-right`}>
-                                      Tiền khách trả
+                                      Tiền hàng (gồm phí sàn)
                                     </th>
                                     <th className={`${TH} text-right`}>
                                       Phí sàn
+                                    </th>
+                                    <th className={`${TH} text-right`}>
+                                      Giảm giá shop
                                     </th>
                                     <th className={`${TH} text-right`}>
                                       Thực nhận
@@ -860,7 +921,7 @@ const LichSuDongTien = () => {
                                   {k.rows.length === 0 && (
                                     <tr>
                                       <td
-                                        colSpan={6}
+                                        colSpan={7}
                                         className="px-4 py-5 text-center text-xs text-gray-500"
                                       >
                                         Không có đơn trong kỳ này.
@@ -878,10 +939,11 @@ const LichSuDongTien = () => {
                                       <td className={`${TD} text-right`}>
                                         {vnd(d.tien_hang)}
                                       </td>
-                                      <td
-                                        className={`${TD} text-right text-red-500`}
-                                      >
+                                      <td className={`${TD} text-right text-red-500`}>
                                         -{vnd(d.phi_san)}
+                                      </td>
+                                      <td className={`${TD} text-right text-slate-500`}>
+                                        -{vnd(d.giam_gia)}
                                       </td>
                                       <td
                                         className={`${TD} text-right font-semibold text-emerald-600`}
@@ -915,7 +977,7 @@ const LichSuDongTien = () => {
 
                 {kyList.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-gray-500">
+                    <td colSpan={9} className="p-6 text-center text-gray-500">
                       Chưa có giao dịch nào.
                     </td>
                   </tr>
@@ -939,6 +1001,9 @@ const LichSuDongTien = () => {
                     <td className={`${TD} text-right text-red-500`}>
                       -{vnd(tongKy.phi_san)}
                     </td>
+                    <td className={`${TD} text-right text-slate-500`}>
+                      -{vnd(tongKy.giam_gia)}
+                    </td>
                     <td className={`${TD} text-right text-emerald-600`}>
                       {vnd(tongKy.thuc_nhan)}
                     </td>
@@ -957,8 +1022,12 @@ const LichSuDongTien = () => {
         </div>
 
         <p className="text-xs text-slate-500">
-          Ghi chú: mỗi đơn chỉ tính 1 lần (nếu đơn nằm trong nhiều phiếu tất
-          toán thì lấy phiếu đã thanh toán). Kỳ được xác định theo{" "}
+          Ghi chú: mỗi đơn chỉ tính 1 lần. Đơn nằm trong nhiều phiếu tất toán
+          (trả nhiều đợt) vẫn chỉ cộng tiền 1 lần và chỉ được coi là{" "}
+          <strong>đã vào tài khoản</strong> khi tất cả các đợt đã thanh toán.
+          Công thức: <strong>Thực nhận = Tiền hàng − Phí sàn − Giảm giá</strong>
+          {" "}("Tiền hàng" ở đây bằng đúng "Doanh thu hàng hóa" bên trang Thống
+          kê doanh thu). Kỳ được xác định theo{" "}
           <strong>ngày tất toán</strong> của phiếu; nếu phiếu chưa có ngày tất
           toán thì dùng <strong>ngày đặt</strong>.
         </p>

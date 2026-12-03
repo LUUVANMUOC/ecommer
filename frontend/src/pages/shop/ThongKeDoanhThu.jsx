@@ -740,6 +740,25 @@ const ThongKeDoanhThu = () => {
         <h1 className="text-2xl font-bold text-[#0F172A]">
           Thống kê doanh thu
         </h1>
+        <p className="mt-1 text-sm text-[#64748B]">
+          Tính mọi đơn <strong>đã hoàn thành</strong>, kể cả đơn chưa tất toán.
+          Kỳ được tính theo <strong>ngày đơn hoàn thành</strong>.
+        </p>
+      </div>
+
+      {/* ===== Giải thích khác biệt với trang Lịch sử nhận tiền ===== */}
+      <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+        <p className="flex items-start gap-2">
+          <span className="material-symbols-outlined text-[18px]">info</span>
+          <span>
+            Số liệu ở đây <strong>khác</strong> trang{" "}
+            <strong>Lịch sử nhận tiền từ Kho</strong>: trang này đếm{" "}
+            <em>doanh số của mọi đơn đã hoàn thành</em> (theo ngày hoàn thành,
+            kể cả đơn chưa tất toán), còn trang kia chỉ đếm{" "}
+            <em>tiền Kho đã chuyển cho bạn</em> (theo ngày tất toán). Vì vậy
+            tổng doanh thu ở đây luôn lớn hơn hoặc bằng số tiền đã nhận.
+          </span>
+        </p>
       </div>
 
       {/* ===== Bộ lọc ===== */}
