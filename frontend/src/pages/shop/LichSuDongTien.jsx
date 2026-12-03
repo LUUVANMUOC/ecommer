@@ -13,6 +13,11 @@ import ToastNotification from "../../components/common/Crud/ToastNotification";
 
 const vnd = (n) => `${Math.round(Number(n) || 0).toLocaleString("vi-VN")} đ`;
 const so = (n) => Number(n || 0).toLocaleString("vi-VN");
+// Tiền trừ (phí sàn / giảm giá): số 0 hiển thị "0 đ" thay vì "-0 đ".
+const tru = (n) => {
+  const v = Math.round(Number(n) || 0);
+  return v > 0 ? `-${v.toLocaleString("vi-VN")} đ` : "0 đ";
+};
 
 const TH =
   "whitespace-nowrap px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500";
@@ -46,8 +51,8 @@ const cong = (rows = []) =>
       phi_san: a.phi_san + d.phi_san,
       giam_gia: a.giam_gia + d.giam_gia,
       thuc_nhan: a.thuc_nhan + d.thuc_nhan,
-      da_nhan: a.da_nhan + (d.paid ? d.thuc_nhan : 0),
-      cho_chuyen: a.cho_chuyen + (d.paid ? 0 : d.thuc_nhan),
+      da_nhan: a.da_nhan + d.da_nhan,
+      cho_chuyen: a.cho_chuyen + d.cho_chuyen,
     }),
     { ...ZERO },
   );
@@ -137,11 +142,26 @@ const LichSuDongTien = () => {
 
     (data || []).forEach((r) => {
       const soDot = Number(r.so_dot) || 1;
-      const soDotDaThu = r.so_dot_da_thu === null || r.so_dot_da_thu === undefined
-        ? (r.trang_thai_qr === 'DA_THANH_TOAN' ? soDot : 0)
-        : Number(r.so_dot_da_thu);
+      const soDotDaThu =
+        r.so_dot_da_thu === null || r.so_dot_da_thu === undefined
+          ? r.trang_thai_qr === "DA_THANH_TOAN"
+            ? soDot
+            : 0
+          : Number(r.so_dot_da_thu);
       // Đơn chỉ được coi là "đã vào tài khoản" khi tất cả các đợt đã thu.
       const paid = soDotDaThu >= soDot;
+      const motPhan = !paid && soDotDaThu > 0;
+      const thucNhan = Number(r.tien_shop_nhan) || 0;
+      // Tiền đã thực về tài khoản (đơn nhiều đợt chỉ tính phần đã thanh toán).
+      // Kẹp lại theo thực nhận: dữ liệu tất toán của đơn cũ có thể ghi cao hơn
+      // do trước đây dts_tongtienhang lưu giá đã gồm phí sàn.
+      const daNhanRaw =
+        r.da_nhan_shop === null || r.da_nhan_shop === undefined
+          ? paid
+            ? thucNhan
+            : 0
+          : Number(r.da_nhan_shop) || 0;
+      const daNhan = Math.min(Math.max(daNhanRaw, 0), Math.max(thucNhan, 0));
 
       const ngay = parseDate(r.ngay_tat_toan) || parseDate(r.dts_ngaylap);
       if (!ngay) return;
@@ -152,8 +172,11 @@ const LichSuDongTien = () => {
         tien_hang: Number(r.tien_hang_goc) || 0,
         phi_san: Number(r.phi_san) || 0,
         giam_gia: Number(r.giam_gia_shop) || 0,
-        thuc_nhan: Number(r.tien_shop_nhan) || 0,
+        thuc_nhan: thucNhan,
+        da_nhan: daNhan,
+        cho_chuyen: Math.max(thucNhan - daNhan, 0),
         paid,
+        mot_phan: motPhan,
         so_dot: soDot,
         so_dot_da_thu: soDotDaThu,
         ptt_ma: r.ptt_ma,
@@ -324,7 +347,7 @@ const LichSuDongTien = () => {
     const meta = [];
 
     // ----- HEADER BLOCK -----
-    rows.push(["BÁO CÁO THỐNG KÊ DÒNG TIỀN"]);
+    rows.push(["BÁO CÁO LỊCH SỬ NHẬN TIỀN TỪ KHO"]);
     meta.push({ type: "title" });
 
     rows.push(["Gian hàng", shopLabel]);
@@ -349,7 +372,7 @@ const LichSuDongTien = () => {
       ["Tiền hàng (gồm phí sàn)", kpi.tien_hang, true],
       ["Phí sàn", kpi.phi_san, true],
       ["Giảm giá shop", kpi.giam_gia, true],
-      ["Thực nhận (tiền khách trả - phí sàn - giảm giá)", kpi.thuc_nhan, true],
+      ["Thực nhận (tiền hàng - phí sàn - giảm giá)", kpi.thuc_nhan, true],
       ["Đã vào tài khoản", kpi.da_nhan, true],
       ["Chờ kho chuyển", kpi.cho_chuyen, true],
     ];
@@ -432,7 +455,11 @@ const LichSuDongTien = () => {
           d.phi_san,
           d.giam_gia,
           d.thuc_nhan,
-          d.paid ? "Đã vào tài khoản" : "Chờ Kho chuyển",
+          d.paid
+            ? "Đã vào tài khoản"
+            : d.mot_phan
+              ? `Đã nhận 1 phần (${d.so_dot_da_thu}/${d.so_dot} đợt)`
+              : "Chờ Kho chuyển",
         ]);
         meta.push({ type: "data-row", moneyCols: [4, 5, 6, 7] });
         ordCount += 1;
@@ -724,7 +751,7 @@ const LichSuDongTien = () => {
             label="Đã vào tài khoản"
             value={vnd(kpi.da_nhan)}
             tone="blue"
-            hint="Đơn đã thanh toán đủ qua QR"
+            hint="Phần tiền shop đã được Kho thanh toán"
           />
           <Kpi
             icon="schedule"
@@ -868,10 +895,10 @@ const LichSuDongTien = () => {
                           {vnd(k.tien_hang)}
                         </td>
                         <td className={`${TD} text-right text-red-500`}>
-                          -{vnd(k.phi_san)}
+                          {tru(k.phi_san)}
                         </td>
                         <td className={`${TD} text-right text-slate-500`}>
-                          -{vnd(k.giam_gia)}
+                          {tru(k.giam_gia)}
                         </td>
                         <td
                           className={`${TD} text-right font-bold text-emerald-600`}
@@ -940,10 +967,10 @@ const LichSuDongTien = () => {
                                         {vnd(d.tien_hang)}
                                       </td>
                                       <td className={`${TD} text-right text-red-500`}>
-                                        -{vnd(d.phi_san)}
+                                        {tru(d.phi_san)}
                                       </td>
                                       <td className={`${TD} text-right text-slate-500`}>
-                                        -{vnd(d.giam_gia)}
+                                        {tru(d.giam_gia)}
                                       </td>
                                       <td
                                         className={`${TD} text-right font-semibold text-emerald-600`}
@@ -955,12 +982,16 @@ const LichSuDongTien = () => {
                                           className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                                             d.paid
                                               ? "bg-green-100 text-green-700"
-                                              : "bg-orange-100 text-orange-700"
+                                              : d.mot_phan
+                                                ? "bg-blue-100 text-blue-700"
+                                                : "bg-orange-100 text-orange-700"
                                           }`}
                                         >
                                           {d.paid
                                             ? "Đã vào tài khoản"
-                                            : "Chờ Kho chuyển"}
+                                            : d.mot_phan
+                                              ? `Đã nhận 1 phần (${d.so_dot_da_thu}/${d.so_dot} đợt)`
+                                              : "Chờ Kho chuyển"}
                                         </span>
                                       </td>
                                     </tr>
@@ -999,10 +1030,10 @@ const LichSuDongTien = () => {
                       {vnd(tongKy.tien_hang)}
                     </td>
                     <td className={`${TD} text-right text-red-500`}>
-                      -{vnd(tongKy.phi_san)}
+                      {tru(tongKy.phi_san)}
                     </td>
                     <td className={`${TD} text-right text-slate-500`}>
-                      -{vnd(tongKy.giam_gia)}
+                      {tru(tongKy.giam_gia)}
                     </td>
                     <td className={`${TD} text-right text-emerald-600`}>
                       {vnd(tongKy.thuc_nhan)}
