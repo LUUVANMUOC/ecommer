@@ -4,6 +4,7 @@ const express = require('express');
 const router = express.Router();
 const { fields } = require('../../config/uploadSuCo');
 const Controller = require('../../controllers/suco/suCoController');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const LOI_UPLOAD = {
   LIMIT_FILE_SIZE: 'Mỗi tệp minh chứng tối đa 10MB.',
@@ -17,8 +18,7 @@ const chayUpload = (req, res, next) =>
     return res.status(400).json({
       message:
         LOI_UPLOAD[error.code] ||
-        error.message ||
-        'Không tải được tệp minh chứng.',
+        thongBaoLoi(error, 'Không tải được tệp minh chứng.'),
     });
   });
 

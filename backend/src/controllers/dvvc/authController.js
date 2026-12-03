@@ -1,5 +1,6 @@
 // backend/src/controllers/dvvc/authController.js
 const AuthDVVCService = require('../../services/dvvc/authService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const AuthDVVCController = {
     // POST /api/dvvc/auth/login
@@ -16,7 +17,7 @@ const AuthDVVCController = {
             const result = await AuthDVVCService.loginDVVC(email, password);
             res.status(200).json(result);
         } catch (error) {
-            res.status(401).json({ message: error.message });
+            res.status(401).json({ message: thongBaoLoi(error, 'Đăng nhập thất bại, vui lòng kiểm tra lại.') });
         }
     },
 
@@ -30,7 +31,7 @@ const AuthDVVCController = {
                 data: result 
             });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không đăng ký được tài khoản.') });
         }
     }
 };

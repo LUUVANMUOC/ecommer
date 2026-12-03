@@ -1,4 +1,5 @@
 const NganHangService = require('../../services/san/nganHangService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const NganHangController = {
     getAll: async (req, res) => {
@@ -6,7 +7,7 @@ const NganHangController = {
             const data = await NganHangService.getAll();
             res.status(200).json(data);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách ngân hàng.') });
         }
     },
 
@@ -22,7 +23,7 @@ const NganHangController = {
             const result = await NganHangService.create(data);
             res.status(201).json({ message: 'Thêm thành công!', data: result });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không thêm được ngân hàng.') });
         }
     },
 
@@ -38,7 +39,7 @@ const NganHangController = {
             const result = await NganHangService.update(req.params.id, data);
             res.status(200).json({ message: 'Cập nhật thành công!', data: result });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được ngân hàng.') });
         }
     },
 
@@ -47,7 +48,7 @@ const NganHangController = {
             await NganHangService.delete(req.params.id);
             res.status(200).json({ message: 'Xóa thành công!' });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được ngân hàng.') });
         }
     }
 };

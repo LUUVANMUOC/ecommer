@@ -27,6 +27,7 @@ import {
 } from "../../components/account/BankAccount";
 import { toAssetUrl, removeVietnameseTones } from "../../utils/accountUtils";
 import { BACKEND_ORIGIN } from "../../config/env";
+import { copyText } from "../../utils/clipboard";
 
 const INITIAL_PROFILE = {
   gh_ten: "",
@@ -320,10 +321,13 @@ const ThongTinCuaHang = () => {
     }
   };
 
-  const handleCopyWebhook = () => {
+  const handleCopyWebhook = async () => {
     const webhookUrl = `${BACKEND_ORIGIN}/api/webhook/sepay/${ownerId}`;
-    navigator.clipboard.writeText(webhookUrl);
-    showToast("Đã copy Link Webhook!");
+    const ok = await copyText(webhookUrl);
+    showToast(
+      ok ? "Đã copy Link Webhook!" : "Không copy được, link là: " + webhookUrl,
+      ok ? "success" : "error",
+    );
   };
 
   if (loading) return <AccountLoading />;

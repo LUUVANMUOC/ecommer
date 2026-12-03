@@ -1,5 +1,6 @@
 // backend/src/controllers/dvvc/dongTienThongKeController.js
 const DongTienThongKeService = require('../../services/dvvc/dongTienThongKeService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const traVe = (res, data, status = 200) => {
   if (data === null || data === undefined) {
@@ -14,7 +15,7 @@ const xuLy = (handler) => async (req, res) => {
   } catch (error) {
     const status = error.status || 500;
     return res.status(status).json({
-      message: error.message || 'Lỗi máy chủ khi xử lý dữ liệu dòng tiền.',
+      message: thongBaoLoi(error, 'Lỗi máy chủ khi xử lý dữ liệu dòng tiền.'),
     });
   }
 };

@@ -1,5 +1,6 @@
 // backend/src/controllers/san/thongKeNganhHangController.js
 const Model = require('../../models/san/thongKeNganhHangModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const namHienTai = () => new Date().getFullYear();
 
@@ -18,7 +19,7 @@ const layPhamVi = (req) => {
 
 const loi = (res, e, ten) => {
   console.error(`Lỗi ${ten}:`, e);
-  res.status(500).json({ message: e.message });
+  res.status(500).json({ message: thongBaoLoi(e, 'Không tải được dữ liệu thống kê.') });
 };
 
 const ThongKeNganhHangController = {

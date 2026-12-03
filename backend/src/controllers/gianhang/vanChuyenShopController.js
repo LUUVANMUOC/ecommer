@@ -1,5 +1,6 @@
 const VanChuyenShopModel = require('../../models/gianhang/vanChuyenShopModel');
 const PhuSongService = require('../../services/vanchuyen/phuSongService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const VanChuyenShopController = {
     // Lấy cài đặt vận chuyển của shop (Gồm tất cả ĐVVC + Trạng thái đã chọn)
@@ -46,7 +47,7 @@ const VanChuyenShopController = {
                 xa_ma_shop,
             });
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được cài đặt vận chuyển.') });
         }
     },
 
@@ -81,7 +82,7 @@ const VanChuyenShopController = {
                     chiTiet: error.chiTiet || null,
                 });
             }
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được cài đặt vận chuyển.') });
         }
     }
 };

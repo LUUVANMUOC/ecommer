@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const { fields } = require('../../config/uploadThongBao');
 const Controller = require('../../controllers/thongbao/thongBaoController');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const LOI_UPLOAD = {
   LIMIT_FILE_SIZE: 'Mỗi tệp đính kèm tối đa 10MB.',
@@ -17,8 +18,7 @@ const chayUpload = (req, res, next) =>
     return res.status(400).json({
       message:
         LOI_UPLOAD[error.code] ||
-        error.message ||
-        'Không tải được tệp đính kèm.',
+        thongBaoLoi(error, 'Không tải được tệp đính kèm.'),
     });
   });
 

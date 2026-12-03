@@ -1,5 +1,6 @@
 // backend/src/controllers/san/dongTienController.js
 const DongTienService = require('../../services/san/dongTienService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 // Chuẩn hóa bộ lọc: năm/tháng -> khoảng ngày cụ thể
 const chuanHoaKhoangNgay = (q) => {
@@ -33,7 +34,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi Controller Dòng Tiền Admin:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy dữ liệu dòng tiền.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu dòng tiền.') });
     }
   },
 
@@ -43,7 +44,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi Controller Dòng Tiền Shop:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy dữ liệu dòng tiền.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu dòng tiền.') });
     }
   },
 
@@ -54,7 +55,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi lấy danh mục dòng tiền:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy danh mục dòng tiền.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh mục dòng tiền.') });
     }
   },
 
@@ -65,7 +66,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi lấy tổng quan dòng tiền:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy tổng quan dòng tiền.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được tổng quan dòng tiền.') });
     }
   },
 
@@ -86,7 +87,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi lấy danh sách giao dịch:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy danh sách giao dịch.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách giao dịch.') });
     }
   },
 
@@ -99,7 +100,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi lấy chi tiết phiếu tất toán:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy chi tiết phiếu tất toán.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được chi tiết phiếu tất toán.') });
     }
   },
 
@@ -110,7 +111,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi lấy danh mục doanh thu sàn:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy danh mục doanh thu sàn.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh mục doanh thu sàn.') });
     }
   },
 
@@ -121,7 +122,7 @@ const DongTienController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi lấy tổng quan doanh thu sàn:', error);
-      res.status(500).json({ message: 'Lỗi server khi lấy tổng quan doanh thu sàn.' });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được tổng quan doanh thu sàn.') });
     }
   },
 
@@ -144,7 +145,7 @@ const DongTienController = {
       console.error('Lỗi lấy danh sách giao dịch doanh thu sàn:', error);
       res
         .status(500)
-        .json({ message: 'Lỗi server khi lấy danh sách giao dịch doanh thu sàn.' });
+        .json({ message: thongBaoLoi(error, 'Không tải được danh sách giao dịch doanh thu sàn.') });
     }
   },
 
@@ -161,7 +162,7 @@ const DongTienController = {
       console.error('Lỗi lấy chi tiết phiếu doanh thu sàn:', error);
       res
         .status(500)
-        .json({ message: 'Lỗi server khi lấy chi tiết phiếu doanh thu sàn.' });
+        .json({ message: thongBaoLoi(error, 'Không tải được chi tiết phiếu doanh thu sàn.') });
     }
   },
 };

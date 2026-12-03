@@ -10,6 +10,7 @@ import VoucherCard from "../../components/common/Voucher/VoucherCard";
 import VoucherDetailDrawer from "../../components/common/Voucher/VoucherDetailDrawer";
 import VoucherToolbar from "../../components/common/Voucher/VoucherToolbar";
 import VoucherForm from "../../components/common/Voucher/VoucherForm";
+import { copyText } from "../../utils/clipboard";
 
 const extractSingleImage = (imgData) => {
   if (!imgData) return "";
@@ -257,10 +258,13 @@ const MaGiamGiaShopCRUD = () => {
     setIsDetailOpen(true);
   };
 
-  const handleCopyCode = (code) => {
+  const handleCopyCode = async (code) => {
     if (!code) return;
-    navigator.clipboard?.writeText(code);
-    showToast(`Đã sao chép mã [${code}]`);
+    const ok = await copyText(code);
+    showToast(
+      ok ? `Đã sao chép mã [${code}]` : `Không sao chép được, mã là: ${code}`,
+      ok ? "success" : "error",
+    );
   };
 
   const filteredVouchers = vouchers.filter((v) => {

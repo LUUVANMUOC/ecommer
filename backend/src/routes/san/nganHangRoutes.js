@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs'); 
 const NganHangController = require('../../controllers/san/nganHangController'); 
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 // 1. TỰ ĐỘNG TẠO THƯ MỤC LƯU LOGO NẾU CHƯA TỒN TẠI
 const uploadDir = path.join(__dirname, '../../../public/uploads/logos'); 
@@ -45,12 +46,8 @@ const uploadSingle = (req, res, next) => {
     // 'logo' là tên key Frontend phải gửi lên trong FormData
     const uploadMiddleware = upload.single('logo'); 
     uploadMiddleware(req, res, function (err) {
-        if (err instanceof multer.MulterError) {
-            // Lỗi do Multer (VD: File too large)
-            return res.status(400).json({ message: `Lỗi upload: ${err.message}` });
-        } else if (err) {
-            // Lỗi do fileFilter (Sai định dạng ảnh)
-            return res.status(400).json({ message: err.message });
+        if (err) {
+            return res.status(400).json({ message: thongBaoLoi(err, 'Tệp tải lên không hợp lệ.') });
         }
         next();
     });

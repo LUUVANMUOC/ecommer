@@ -68,8 +68,15 @@ const GianHangModel = {
         }
     },
 
+    // Danh sách gian hàng cho trang quản trị.
+    // KHÔNG trả gh_hashpass (bảo mật: hash mật khẩu không được rời khỏi server).
     getAll: async () => {
-        const query = 'SELECT * FROM gianhang ORDER BY gh_ma DESC';
+        const query = `
+            SELECT gh_ma, gh_ten, gh_mota, gh_hinhanh, gh_email, gh_sdt,
+                   gh_danhgia, gh_theodoi, dc_ma, ct_ma
+            FROM gianhang
+            ORDER BY gh_ma DESC
+        `;
         const result = await pool.query(query);
         return result.rows;
     },

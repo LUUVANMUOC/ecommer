@@ -1,4 +1,5 @@
 const PublicGianHangModel = require('../../models/san/publicGianHangModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const PublicGianHangController = {
     getShopProfile: async (req, res) => {
@@ -18,7 +19,7 @@ const PublicGianHangController = {
             res.status(200).json({ info, categories });
         } catch (error) {
             console.error("Lỗi lấy thông tin shop:", error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được thông tin gian hàng.') });
         }
     },
         // 🟢 API Public lấy Voucher
@@ -28,7 +29,7 @@ const PublicGianHangController = {
             res.status(200).json(data);
         } catch (error) {
             console.error("Lỗi lấy voucher shop:", error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được mã giảm giá của shop.') });
         }
     },
 };

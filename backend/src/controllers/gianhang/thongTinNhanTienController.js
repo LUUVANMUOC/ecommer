@@ -1,5 +1,6 @@
 const ThongTinNhanTienModel = require('../../models/gianhang/thongTinNhanTienModel');
 const { encrypt, decrypt } = require('../../config/secretCrypto');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const ThongTinNhanTienController = {
     // 1. Lấy thông tin (KHÔNG trả secret nguyên văn)
@@ -19,7 +20,7 @@ const ThongTinNhanTienController = {
 
             res.status(200).json(ketQua);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được thông tin nhận tiền.') });
         }
     },
 
@@ -52,7 +53,7 @@ const ThongTinNhanTienController = {
 
             res.status(200).json({ message: 'Lưu thông tin nhận tiền thành công!', data: result });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không lưu được thông tin nhận tiền.') });
         }
     },
 
@@ -63,7 +64,7 @@ const ThongTinNhanTienController = {
             await ThongTinNhanTienModel.delete(gh_ma);
             res.status(200).json({ message: 'Đã xóa tài khoản nhận tiền.' });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được tài khoản nhận tiền.') });
         }
     }
 };

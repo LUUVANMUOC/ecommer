@@ -1,4 +1,5 @@
 const ShipperDonHangService = require('../../services/shipper/donHangService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 // multipart gửi lên dạng chuỗi JSON, nhưng vẫn chấp nhận mảng nếu gọi JSON thuần
 const parseDanhSach = (raw) => {
@@ -18,7 +19,7 @@ const ShipperDonHangController = {
       const data = await ShipperDonHangService.getChoLay(shipper_ma);
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách đơn chờ lấy.') });
     }
   },
 
@@ -35,7 +36,7 @@ const ShipperDonHangController = {
       const result = await ShipperDonHangService.layHang(dts_ma, shipper_ma, req.file, ghichu);
       res.status(200).json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xác nhận được lấy hàng.') });
     }
   },
 
@@ -57,7 +58,7 @@ const ShipperDonHangController = {
       );
       res.status(200).json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xác nhận được lấy hàng loạt.') });
     }
   },
 
@@ -65,7 +66,7 @@ const ShipperDonHangController = {
     try {
       const data = await ShipperDonHangService.getLichSu(req.params.shipper_ma);
       res.status(200).json(data);
-    } catch (error) { res.status(500).json({ message: error.message }); }
+    } catch (error) { res.status(500).json({ message: thongBaoLoi(error, 'Không tải được lịch sử giao hàng.') }); }
   },
 };
 

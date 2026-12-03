@@ -1,5 +1,6 @@
 // backend/src/controllers/maGiamGiaSanController.js
 const MaGiamGiaSanService = require('../../services/san/maGiamGiaSanService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 const fs = require('fs');
 const path = require('path');
 
@@ -13,9 +14,8 @@ const MaGiamGiaSanController = {
       res.status(200).json(data);
     } catch (error) {
       console.error("LỖI GET ALL MÃ GIẢM GIÁ:", error);
-      res.status(500).json({ 
-        message: "Lỗi server khi lấy danh sách", 
-        chi_tiet_loi: error.message 
+      res.status(500).json({
+        message: thongBaoLoi(error, 'Không tải được danh sách mã giảm giá.'),
       });
     }
   },
@@ -27,7 +27,7 @@ const MaGiamGiaSanController = {
       res.status(200).json(data);
     } catch (error) {
       console.error("LỖI GET BY ID:", error);
-      res.status(500).json({ message: "Lỗi server", chi_tiet_loi: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được mã giảm giá.') });
     }
   },
 
@@ -44,7 +44,7 @@ const MaGiamGiaSanController = {
       res.status(201).json(newData);
     } catch (error) {
       console.error("LỖI CREATE MÃ GIẢM GIÁ:", error);
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không tạo được mã giảm giá.') });
     }
   },
 
@@ -84,7 +84,7 @@ const MaGiamGiaSanController = {
       res.status(200).json(updatedData);
     } catch (error) {
       console.error("LỖI UPDATE MÃ GIẢM GIÁ:", error);
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được mã giảm giá.') });
     }
   },
 
@@ -116,7 +116,7 @@ const MaGiamGiaSanController = {
       res.status(200).json({ message: "Xóa thành công" });
     } catch (error) {
       console.error("LỖI DELETE MÃ GIẢM GIÁ:", error);
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được mã giảm giá.') });
     }
   }
 };

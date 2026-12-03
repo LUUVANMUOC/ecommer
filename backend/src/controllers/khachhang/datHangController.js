@@ -1,5 +1,6 @@
 const DatHangService = require('../../services/khachhang/datHangService');
 const ThongBaoDonHang = require('../../services/thongbao/thongBaoDonHang');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const DatHangController = {
   createOrder: async (req, res) => {
@@ -32,7 +33,7 @@ const DatHangController = {
           chiTiet: error.chiTiet || null,
         });
       }
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không đặt được đơn hàng. Vui lòng thử lại.') });
     }
   }
 };

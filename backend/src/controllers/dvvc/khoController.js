@@ -1,5 +1,6 @@
 const KhoModel = require('../../models/dvvc/khoModel');
 const KhoService = require('../../services/dvvc/khoService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const KhoController = {
     getAll: async (req, res) => {
@@ -7,7 +8,7 @@ const KhoController = {
             const { tinh_ma, xa_ma } = req.query;
             const data = await KhoModel.getAllByDVVC(req.params.dvvc_ma, tinh_ma, xa_ma);
             res.json(data);
-        } catch (error) { res.status(500).json({ message: error.message }); }
+        } catch (error) { res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách kho.') }); }
     },
 
     create: async (req, res) => {
@@ -25,7 +26,7 @@ const KhoController = {
             // tài khoản kho vĩnh viễn không đăng nhập được.
             const result = await KhoService.create(dvvc_ma, data);
             res.status(201).json(result);
-        } catch (error) { res.status(400).json({ message: error.message }); }
+        } catch (error) { res.status(400).json({ message: thongBaoLoi(error, 'Không tạo được kho hàng.') }); }
     },
 
     update: async (req, res) => {
@@ -39,14 +40,14 @@ const KhoController = {
             };
             const result = await KhoModel.updateKho(req.params.kho_ma, data);
             res.json(result);
-        } catch (error) { res.status(400).json({ message: error.message }); }
+        } catch (error) { res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được kho hàng.') }); }
     },
 
     delete: async (req, res) => {
         try {
             const result = await KhoModel.deleteKho(req.params.kho_ma);
             res.json(result);
-        } catch (error) { res.status(400).json({ message: error.message }); }
+        } catch (error) { res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được kho hàng.') }); }
     }
 };
 

@@ -1,5 +1,6 @@
 // backend/src/controllers/san/maGiamGiaVanChuyenController.js
 const MaGiamGiaVanChuyenService = require('../../services/san/maGiamGiaVanChuyenService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 const fs = require('fs');
 const path = require('path');
 
@@ -11,7 +12,7 @@ const MaGiamGiaVanChuyenController = {
       const data = await MaGiamGiaVanChuyenService.getAll();
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: "Lỗi server khi lấy danh sách", chi_tiet_loi: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách mã giảm giá vận chuyển.') });
     }
   },
 
@@ -21,7 +22,7 @@ const MaGiamGiaVanChuyenController = {
       if (!data) return res.status(404).json({ message: "Không tìm thấy" });
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: "Lỗi server", chi_tiet_loi: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được mã giảm giá vận chuyển.') });
     }
   },
 
@@ -35,7 +36,7 @@ const MaGiamGiaVanChuyenController = {
       res.status(201).json(newData);
     } catch (error) {
       console.error("LỖI CREATE MÃ GIẢM GIÁ VC:", error);
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không tạo được mã giảm giá vận chuyển.') });
     }
   },
 
@@ -66,7 +67,7 @@ const MaGiamGiaVanChuyenController = {
       const updatedData = await MaGiamGiaVanChuyenService.update(id, data);
       res.status(200).json(updatedData);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được mã giảm giá vận chuyển.') });
     }
   },
 
@@ -90,7 +91,7 @@ const MaGiamGiaVanChuyenController = {
       }
       res.status(200).json({ message: "Xóa thành công" });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được mã giảm giá vận chuyển.') });
     }
   }
 };

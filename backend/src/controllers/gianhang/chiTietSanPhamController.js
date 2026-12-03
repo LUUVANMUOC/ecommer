@@ -1,4 +1,5 @@
 const ChiTietSanPhamService = require('../../services/gianhang/chiTietSanPhamService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const ChiTietSanPhamController = {
     getBySanPham: async (req, res) => {
@@ -6,7 +7,7 @@ const ChiTietSanPhamController = {
             const data = await ChiTietSanPhamService.getBySanPham(req.params.sp_ma);
             res.status(200).json(data);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được chi tiết sản phẩm.') });
         }
     },
 
@@ -51,7 +52,7 @@ const ChiTietSanPhamController = {
             res.status(201).json({ message: 'Thêm chi tiết thành công!', data: result });
         } catch (error) {
             console.error("❌ Lỗi thêm chi tiết:", error);
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không thêm được chi tiết sản phẩm.') });
         }
     },
 
@@ -101,7 +102,7 @@ const ChiTietSanPhamController = {
             res.status(200).json({ message: 'Cập nhật chi tiết thành công!', data: result });
         } catch (error) {
             console.error("❌ Lỗi cập nhật chi tiết:", error);
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được chi tiết sản phẩm.') });
         }
     },
 
@@ -110,7 +111,7 @@ const ChiTietSanPhamController = {
             await ChiTietSanPhamService.delete(req.params.id);
             res.status(200).json({ message: 'Xóa chi tiết thành công!' });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được chi tiết sản phẩm.') });
         }
     },
      increaseView: async (req, res) => {
@@ -118,7 +119,7 @@ const ChiTietSanPhamController = {
             const result = await ChiTietSanPhamService.increaseView(req.params.id);
             res.status(200).json(result);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không ghi nhận được lượt xem.') });
         }
     },
 
@@ -129,7 +130,7 @@ const ChiTietSanPhamController = {
             const result = await ChiTietSanPhamService.toggleLike(req.params.id, isLiked);
             res.status(200).json(result);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không lưu được lượt thích sản phẩm.') });
         }
     },
 };

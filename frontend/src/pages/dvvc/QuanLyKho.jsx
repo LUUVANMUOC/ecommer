@@ -4,6 +4,7 @@ import axiosClient from "../../config/axiosClient";
 import dvvcKhoService from "../../services/dvvc/dvvcKhoService";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import { toAssetUrl } from "../../utils/accountUtils";
+import { copyText } from "../../utils/clipboard";
 
 const EMPTY_FORM = {
   Kho_Ma: "",
@@ -207,10 +208,10 @@ const QuanLyKho = () => {
   };
 
   // Hàm Copy
-  const copyToClipboard = (text) => {
+  const copyToClipboard = async (text) => {
     if (!text) return;
-    navigator.clipboard.writeText(text);
-    showToast("Đã copy!");
+    const ok = await copyText(text);
+    showToast(ok ? "Đã copy!" : `Không copy được: ${text}`, ok ? "success" : "error");
   };
 
   if (loadingTinhXa)

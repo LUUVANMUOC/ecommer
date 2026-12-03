@@ -1,4 +1,5 @@
 const PhiChiecKhauShopModel = require('../../models/gianhang/phiChiecKhauShopModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const PhiChiecKhauShopController = {
   // GET /api/nguoi-ban/phi-chiet-khau/:gh_ma
@@ -16,7 +17,7 @@ const PhiChiecKhauShopController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('❌ Lỗi lấy bảng phí chiết khấu cho shop:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được bảng phí chiết khấu.') });
     }
   },
 };

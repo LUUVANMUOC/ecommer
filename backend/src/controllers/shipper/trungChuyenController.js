@@ -1,4 +1,5 @@
 const ShipperTrungChuyenService = require('../../services/shipper/trungChuyenService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const ShipperTrungChuyenController = {
   getDonDangTrungChuyen: async (req, res) => {
@@ -6,7 +7,7 @@ const ShipperTrungChuyenController = {
       const data = await ShipperTrungChuyenService.getDonDangTrungChuyen(req.params.shipper_ma);
       res.status(200).json(data);
     } catch (error) { 
-      res.status(500).json({ message: error.message }); 
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được đơn đang trung chuyển.') }); 
     }
   },
 
@@ -15,7 +16,7 @@ const ShipperTrungChuyenController = {
       const data = await ShipperTrungChuyenService.getLichSu(req.params.shipper_ma);
       res.status(200).json(data);
     } catch (error) { 
-      res.status(500).json({ message: error.message }); 
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được lịch sử trung chuyển.') }); 
     }
   },
 
@@ -26,7 +27,7 @@ const ShipperTrungChuyenController = {
       const result = await ShipperTrungChuyenService.giaoHangToiKho(dts_ma, shipper_ma, req.file, ghichu);
       res.status(200).json({ message: "Giao tới kho thành công!", data: result });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không giao được hàng tới kho.') });
     }
   },
 
@@ -51,7 +52,7 @@ const ShipperTrungChuyenController = {
       );
       res.status(200).json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không giao được hàng tới kho (hàng loạt).') });
     }
   }
 };

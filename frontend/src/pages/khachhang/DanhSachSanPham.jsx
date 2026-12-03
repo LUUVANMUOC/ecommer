@@ -19,6 +19,7 @@ import Avatar from "../../components/common/Avatar";
 import SiteHeader from "../../components/layout/SiteHeader";
 import SiteFooter from "../../components/layout/SiteFooter";
 import { BACKEND_ORIGIN } from "../../config/env";
+import { copyText } from "../../utils/clipboard";
 
 const BACKEND_URL = BACKEND_ORIGIN;
 const ITEMS_PER_PAGE = 20;
@@ -679,10 +680,12 @@ const DanhSachSanPham = () => {
   };
 
   const handleCopyCode = async (code) => {
-    try {
-      await navigator.clipboard.writeText(code);
+    // copyText() tự thử Clipboard API rồi fallback execCommand nên không còn
+    // ném NotAllowedError khi document chưa được focus.
+    const ok = await copyText(code);
+    if (ok) {
       showToast(`Đã sao chép mã [${code}]`);
-    } catch {
+    } else {
       showToast(`Không sao chép được, mã của bạn là: ${code}`, "error");
     }
   };

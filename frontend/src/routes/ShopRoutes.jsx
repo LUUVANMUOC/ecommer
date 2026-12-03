@@ -19,6 +19,7 @@ import SuCoPage from "../pages/suco/SuCoPage";
 import ChiTietSuCoPage from "../pages/suco/ChiTietSuCoPage";
 import DanhGiaShop from "../pages/shop/DanhGiaShop";
 import PhiChiecKhauShop from "../pages/shop/PhiChiecKhauShop";
+import NotFound from "../pages/NotFound";
 
 const ShopRoutes = () => {
   return (
@@ -74,6 +75,9 @@ const ShopRoutes = () => {
           <Route path="lich-su-dong-tien" element={<LichSuDongTien />} />
           <Route path="thong-ke-doanh-thu" element={<ThongKeDoanhThu />} />
           <Route path="danh-gia" element={<DanhGiaShop />} />
+
+          {/* Sub-path không tồn tại -> trang 404 thay vì trang trắng */}
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Route>
     </Routes>

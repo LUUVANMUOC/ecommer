@@ -178,8 +178,17 @@ const corsOptions = {
 
 app.use(cors(corsOptions)); 
 app.use(express.json()); 
-// ===== DEBUG TẠM: xoá sau khi fix xong =====
+
+// ===== XÁC THỰC JWT CHO TOÀN BỘ API =====
+// Mọi API trừ danh sách công khai trong middleware đều phải có token hợp lệ.
+// Tắt khẩn cấp bằng biến môi trường AUTH_ENFORCE=false (không cần sửa code).
+app.use('/api', require('./src/middlewares/xacThucJWT'));
+// ===== DEBUG TẠM: chỉ bật ở môi trường phát triển, production trả 404 =====
+const choPhepDebugDb = String(process.env.NODE_ENV || 'development').toLowerCase() !== 'production';
 app.get('/api/_debug/db', async (req, res) => {
+  if (!choPhepDebugDb) {
+    return res.status(404).json({ message: 'Không tìm thấy.' });
+  }
   const batDau = Date.now();
   try {
     const r = await pool.query('SELECT NOW() AS now, current_database() AS db, version() AS v');

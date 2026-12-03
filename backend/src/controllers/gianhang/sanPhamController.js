@@ -1,4 +1,5 @@
 const SanPhamService = require('../../services/gianhang/sanPhamService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const DS_TRANG_THAI = ['active', 'pending', 'suspended', 'draft'];
 const DS_SAP_XEP = ['moi', 'mua', 'xem', 'sao', 'gia_tang', 'gia_giam', 'duyet', 'duyet_cu'];
@@ -24,7 +25,7 @@ const SanPhamController = {
             const data = await SanPhamService.getByGianHang(req.params.gh_ma);
             res.status(200).json(data);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách sản phẩm của gian hàng.') });
         }
     },
 
@@ -69,7 +70,7 @@ const SanPhamController = {
             res.status(200).json(data);
         } catch (error) {
             console.error('Lỗi phân trang sản phẩm:', error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách sản phẩm.') });
         }
     },
 
@@ -80,7 +81,7 @@ const SanPhamController = {
             res.status(200).json(data);
         } catch (error) {
             console.error('Lỗi lấy khoảng lọc sản phẩm:', error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được khoảng lọc sản phẩm.') });
         }
     },
 
@@ -89,7 +90,7 @@ const SanPhamController = {
             const result = await SanPhamService.create(req.body);
             res.status(201).json({ message: 'Tạo sản phẩm thành công!', data: result });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không tạo được sản phẩm.') });
         }
     },
 
@@ -98,7 +99,7 @@ const SanPhamController = {
             const result = await SanPhamService.update(req.params.id, req.body);
             res.status(200).json({ message: 'Cập nhật thành công!', data: result });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được sản phẩm.') });
         }
     },
 
@@ -107,7 +108,7 @@ const SanPhamController = {
             await SanPhamService.delete(req.params.id);
             res.status(200).json({ message: 'Xóa thành công!' });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được sản phẩm.') });
         }
     },
 };

@@ -10,10 +10,34 @@ require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
 const coDatabaseUrl = Boolean(process.env.DATABASE_URL);
 
+// Lấy host từ DATABASE_URL (nếu có) để biết là local hay remote.
+const hostTuDatabaseUrl = () => {
+  const u = String(process.env.DATABASE_URL || '');
+  const m = u.match(/@([^:/?]+)/);
+  return m ? m[1].trim().toLowerCase() : '';
+};
+
+const laHostCucBo = (host) =>
+  !host || host === 'localhost' || host === '127.0.0.1' || host === '::1';
+
+// SSL: bật khi DB_SSL=true; tắt khi DB_SSL=false.
+// Nếu không khai báo: tự bật với DB remote (Supabase/Render), tắt với localhost
+// — vì PostgreSQL cài trên máy thường không bật SSL. Trước đây luôn bật nên
+// backend local không kết nối được database trên máy.
+const dbSsl = (() => {
+  const flag = String(process.env.DB_SSL || '').trim().toLowerCase();
+  if (flag === 'true' || flag === '1') return { rejectUnauthorized: false };
+  if (flag === 'false' || flag === '0') return false;
+  const host = coDatabaseUrl
+    ? hostTuDatabaseUrl()
+    : String(process.env.DB_HOST || '').trim().toLowerCase();
+  return laHostCucBo(host) ? false : { rejectUnauthorized: false };
+})();
+
 const poolConfig = coDatabaseUrl
   ? {
       connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false },
+      ssl: dbSsl,
     }
   : {
       user: process.env.DB_USER,
@@ -21,7 +45,7 @@ const poolConfig = coDatabaseUrl
       database: process.env.DB_NAME,
       password: process.env.DB_PASS,
       port: Number(process.env.DB_PORT || 5432),
-      ssl: { rejectUnauthorized: false },
+      ssl: dbSsl,
     };
 
 poolConfig.max = Number(process.env.DB_POOL_MAX || 10);
@@ -59,6 +83,7 @@ const moTaLoi = (err) => {
 };
 
 console.log(`🔥 DB: ${coDatabaseUrl ? 'DATABASE_URL' : 'các biến rời'} -> ${hostHienThi()}`);
+console.log(`🔒 DB SSL: ${dbSsl ? 'BẬT' : 'TẮT'}`);
 
 const pool = new Pool(poolConfig);
 

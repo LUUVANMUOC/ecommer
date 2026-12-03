@@ -6,7 +6,6 @@ const donHangShopService = {
   confirmOrder: (dts_ma) => axiosClient.put(`/nguoi-ban/don-hang/xac-nhan/${dts_ma}`),
   confirmOrdersBatch: (data) =>
     axiosClient.put("/nguoi-ban/don-hang/xac-nhan-hang-loat", data),
-  phanHoiDanhGia: (data) => axiosClient.put(`/nguoi-ban/don-hang/phan-hoi-danh-gia`, data),
 };
 
 export default donHangShopService;

@@ -1,4 +1,5 @@
 const ShipperAuthService = require('../../services/shipper/authService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const ShipperAuthController = {
   login: async (req, res) => {
@@ -10,7 +11,7 @@ const ShipperAuthController = {
       const result = await ShipperAuthService.loginShipper(sdt, password);
       res.status(200).json(result);
     } catch (error) {
-      res.status(401).json({ message: error.message });
+      res.status(401).json({ message: thongBaoLoi(error, 'Đăng nhập thất bại, vui lòng kiểm tra lại.') });
     }
   },
 
@@ -26,7 +27,7 @@ const ShipperAuthController = {
       const result = await ShipperAuthService.changePassword(shipper_ma, oldPassword, newPassword);
       res.status(200).json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không đổi được mật khẩu.') });
     }
   }
 };

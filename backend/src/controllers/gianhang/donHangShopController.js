@@ -1,5 +1,6 @@
 const DonHangShopModel = require('../../models/gianhang/donHangShopModel');
 const ThongBaoDonHang = require('../../services/thongbao/thongBaoDonHang');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const MAX_BATCH = 100;
 
@@ -23,7 +24,7 @@ const DonHangShopController = {
       const data = await DonHangShopModel.getOrdersByShop(req.params.gh_ma);
       res.json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách đơn hàng.') });
     }
   },
 
@@ -33,7 +34,7 @@ const DonHangShopController = {
       if (!data) return res.status(404).json({ message: "Không tìm thấy đơn hàng" });
       res.json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được chi tiết đơn hàng.') });
     }
   },
 
@@ -57,7 +58,7 @@ const DonHangShopController = {
           code: error.code,
         });
       }
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xác nhận được đơn hàng.') });
     }
   },
 
@@ -100,7 +101,7 @@ const DonHangShopController = {
           code: error.code,
         });
       }
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xác nhận được danh sách đơn hàng.') });
     }
   },
 
@@ -110,7 +111,7 @@ const DonHangShopController = {
       const result = await DonHangShopModel.phanHoiDanhGia(dts_ma, ctsp_ma, kh_ma, phanhoi);
       res.json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không gửi được phản hồi đánh giá.') });
     }
   },
 };

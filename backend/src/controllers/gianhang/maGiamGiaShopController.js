@@ -1,5 +1,6 @@
 // backend/src/controllers/gianhang/maGiamGiaShopController.js
 const MaGiamGiaShopService = require('../../services/gianhang/maGiamGiaShopService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 const fs = require('fs');
 const path = require('path');
 
@@ -12,7 +13,7 @@ const MaGiamGiaShopController = {
       const data = await MaGiamGiaShopService.getAllByShop(req.params.gh_ma);
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: "Lỗi server khi lấy danh sách", error: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách mã giảm giá.') });
     }
   },
 
@@ -22,7 +23,7 @@ const MaGiamGiaShopController = {
       if (!data) return res.status(404).json({ message: "Không tìm thấy" });
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: "Lỗi server", error: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được mã giảm giá.') });
     }
   },
 
@@ -35,7 +36,7 @@ const MaGiamGiaShopController = {
       const newData = await MaGiamGiaShopService.create(data);
       res.status(201).json(newData);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không tạo được mã giảm giá.') });
     }
   },
 
@@ -64,7 +65,7 @@ const MaGiamGiaShopController = {
       const updatedData = await MaGiamGiaShopService.update(id, data);
       res.status(200).json(updatedData);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được mã giảm giá.') });
     }
   },
 
@@ -86,7 +87,7 @@ const MaGiamGiaShopController = {
       }
       res.status(200).json({ message: "Xóa thành công" });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được mã giảm giá.') });
     }
   }
 };

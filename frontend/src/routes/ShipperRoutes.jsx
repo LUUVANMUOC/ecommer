@@ -2,6 +2,7 @@
 import { Routes, Route, Link } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import ShipperDashboard from "../pages/shipper/Dashboard";
+import NotFound from "../pages/NotFound";
 import ShipperHome from "../pages/shipper/dashboard/ShipperHome";
 import DonChoLay from "../pages/shipper/DonChoLay";
 import TrungChuyen from "../pages/shipper/TrungChuyen";
@@ -110,6 +111,9 @@ const ShipperRoutes = () => {
               </RoleGuard>
             }
           />
+
+          {/* Sub-path không tồn tại -> trang 404 thay vì trang trắng */}
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Route>
     </Routes>

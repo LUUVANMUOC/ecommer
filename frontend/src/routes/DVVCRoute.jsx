@@ -13,6 +13,7 @@ import SuCoPage from "../pages/suco/SuCoPage";
 import ChiTietSuCoPage from "../pages/suco/ChiTietSuCoPage";
 // Thêm vào <Routes>
 import HopThuThongBao from "../pages/common/HopThuThongBao";
+import NotFound from "../pages/NotFound";
 const DVVCRoutes = () => {
   return (
     <Routes>
@@ -51,6 +52,9 @@ const DVVCRoutes = () => {
             path="su-co/:ycxlsc_ma"
             element={<ChiTietSuCoPage vaiTro="dvvc" basePath="/dvvc/su-co" />}
           />
+
+          {/* Sub-path không tồn tại -> trang 404 thay vì trang trắng */}
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Route>
     </Routes>

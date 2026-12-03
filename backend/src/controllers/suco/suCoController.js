@@ -1,13 +1,14 @@
 // backend/src/controllers/suco/suCoController.js
 const SuCoService = require('../../services/suco/suCoService');
 const { gomTepSuCo } = require('../../config/uploadSuCo');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const xuLy = (handler) => async (req, res) => {
   try {
     await handler(req, res);
   } catch (error) {
     return res.status(error.status || 500).json({
-      message: error.message || 'Lỗi máy chủ khi xử lý sự cố.',
+      message: thongBaoLoi(error, 'Lỗi máy chủ khi xử lý sự cố.'),
     });
   }
 };

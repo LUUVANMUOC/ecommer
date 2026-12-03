@@ -16,6 +16,9 @@ const upload = multer({ storage: multer.diskStorage({
 
 router.get('/profile/:id', KhachHangController.getProfile);
 router.put('/profile/:id', upload.single('avatar'), KhachHangController.updateProfile);
+// Đổi mật khẩu: FE gọi PUT /api/khach-hang/thong-tin/change-password
+// (controller + service đã có sẵn, trước đây thiếu đăng ký route nên trả 404)
+router.put('/change-password', KhachHangController.changePassword);
 router.post('/bank/:id', KhachHangController.saveBankAccount);
 router.delete('/bank/:id', KhachHangController.deleteBankAccount);
 

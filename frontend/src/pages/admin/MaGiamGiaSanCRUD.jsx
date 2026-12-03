@@ -8,6 +8,7 @@ import VoucherCard from "../../components/common/Voucher/VoucherCard";
 import VoucherDetailDrawer from "../../components/common/Voucher/VoucherDetailDrawer";
 import VoucherToolbar from "../../components/common/Voucher/VoucherToolbar";
 import VoucherForm from "../../components/common/Voucher/VoucherForm";
+import { copyText } from "../../utils/clipboard";
 
 // Hàm phụ trợ: Trích xuất 1 ảnh duy nhất (Phòng trường hợp API cũ trả về mảng JSON)
 const extractSingleImage = (imgData) => {
@@ -273,10 +274,13 @@ const MaGiamGiaSanCRUD = () => {
     setIsDetailOpen(true);
   };
 
-  const handleCopyCode = (code) => {
+  const handleCopyCode = async (code) => {
     if (!code) return;
-    navigator.clipboard?.writeText(code);
-    showToast(`Đã sao chép mã [${code}]`);
+    const ok = await copyText(code);
+    showToast(
+      ok ? `Đã sao chép mã [${code}]` : `Không sao chép được, mã là: ${code}`,
+      ok ? "success" : "error",
+    );
   };
 
   // SỬ DỤNG TRỰC TIẾP TRẠNG THÁI TỪ BACKEND (Đã được tính toán chuẩn xác)

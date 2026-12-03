@@ -1,4 +1,5 @@
 const NganhHangModel = require('../../models/san/nganhHangModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 /**
  * ✅ SỬA LỖI: trước đây controller trả thẳng error.message ra UI nên người dùng
@@ -37,7 +38,9 @@ const toFriendlyMessage = (error) => {
         return 'Dữ liệu nhập vào không đúng định dạng.';
     }
 
-    return error && error.message ? error.message : 'Có lỗi xảy ra.';
+    // Còn lại (kể cả lỗi nghiệp vụ không có error.code) giao cho thongBaoLoi:
+    // hàm này giữ câu tiếng Việt của service và chặn mọi câu tiếng Anh/SQL thô.
+    return thongBaoLoi(error, 'Có lỗi xảy ra khi xử lý ngành hàng.');
 };
 
 const NganhHangController = {

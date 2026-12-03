@@ -1,4 +1,6 @@
 const TatToanService = require('../../services/quanlykho/tatToanService');
+const SepayPayoutService = require('../../services/quanlykho/sepayPayoutService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const TatToanController = {
   getDuLieuTatToan: async (req, res) => {
@@ -6,7 +8,7 @@ const TatToanController = {
       const data = await TatToanService.getDuLieuTatToan(req.params.kho_ma);
       res.status(200).json(data);
     } catch (error) { 
-      res.status(500).json({ message: error.message }); 
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu tất toán.') }); 
     }
   },
   
@@ -15,7 +17,7 @@ const TatToanController = {
       const result = await TatToanService.xacNhanTatToan(req.body.kho_ma, req.body);
       res.status(200).json(result);
     } catch (error) { 
-      res.status(400).json({ message: error.message }); 
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xác nhận được tất toán.') }); 
     }
   },
   
@@ -25,7 +27,7 @@ const TatToanController = {
       const result = await TatToanService.taoPhieuVaQr(req.body.kho_ma, req.body);
       res.status(200).json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không tạo được phiếu tất toán.') });
     }
   },
 
@@ -34,7 +36,7 @@ const TatToanController = {
       const data = await TatToanService.getDuLieuCuocTon(req.params.kho_ma);
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu cước tồn.') });
     }
   },
 
@@ -43,7 +45,7 @@ const TatToanController = {
       const result = await TatToanService.taoPhieuCuocTon(req.body.kho_ma, req.body);
       res.status(200).json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không tạo được phiếu cước tồn.') });
     }
   },
   getLichSuTatToan: async (req, res) => {
@@ -51,7 +53,7 @@ const TatToanController = {
       const data = await TatToanService.getLichSuTatToan(req.params.kho_ma, req.query);
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được lịch sử tất toán.') });
     }
   },
 
@@ -63,7 +65,7 @@ const TatToanController = {
       }
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được chi tiết phiếu tất toán.') });
     }
   },
 
@@ -73,7 +75,7 @@ const TatToanController = {
     const thanhCong = ketQua.filter(k => k.success).length;
     res.status(200).json({ message: 'Hoàn tất', thanhCong, chiTiet: ketQua });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: thongBaoLoi(error, 'Không chi được tiền hàng loạt.') });
   }
 }
 };

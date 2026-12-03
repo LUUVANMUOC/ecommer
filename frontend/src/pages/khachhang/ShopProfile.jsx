@@ -27,6 +27,7 @@ import SiteHeader from "../../components/layout/SiteHeader";
 import SiteFooter from "../../components/layout/SiteFooter";
 import CustomerVoucherCard from "../../components/common/Voucher/CustomerVoucherCard";
 import { BACKEND_ORIGIN } from "../../config/env";
+import { copyText } from "../../utils/clipboard";
 
 const BACKEND_URL = BACKEND_ORIGIN;
 const ITEMS_PER_PAGE = 20;
@@ -542,10 +543,13 @@ const ShopProfile = () => {
     }
   };
 
-  const handleCopyCode = (code) => {
+  const handleCopyCode = async (code) => {
     if (!code) return;
-    navigator.clipboard?.writeText(code);
-    showToast(`Đã sao chép mã [${code}]`, "success");
+    const ok = await copyText(code);
+    showToast(
+      ok ? `Đã sao chép mã [${code}]` : `Không sao chép được, mã của bạn là: ${code}`,
+      ok ? "success" : "error",
+    );
   };
 
   /* ================= PHÂN TRANG ================= */

@@ -299,7 +299,10 @@ const ThongTinCaNhan = () => {
       showToast("Đổi mật khẩu thành công!");
       return true;
     } catch (err) {
-      showToast("Lỗi đổi mật khẩu", "error");
+      showToast(
+        err.response?.data?.message || "Lỗi đổi mật khẩu",
+        "error",
+      );
       return false;
     }
   };

@@ -1,5 +1,6 @@
 // backend/src/controllers/thongbao/thongBaoController.js
 const ThongBaoService = require('../../services/thongbao/thongBaoService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const LOI_UPLOAD = {
   LIMIT_FILE_SIZE: 'Mỗi tệp đính kèm tối đa 10MB.',
@@ -15,8 +16,7 @@ const xuLy = (handler) => async (req, res) => {
     const status = laLoiUpload ? 400 : error.status || 500;
     const message =
       LOI_UPLOAD[error.code] ||
-      error.message ||
-      'Lỗi máy chủ khi xử lý thông báo.';
+      thongBaoLoi(error, 'Lỗi máy chủ khi xử lý thông báo.');
 
     if (!laLoiUpload && status >= 500) {
       console.error('❌ Lỗi xử lý thông báo:', error);

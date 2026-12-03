@@ -1,6 +1,7 @@
 // backend/src/controllers/gianhang/gianHangAuthController.js
 const GianHangAuthService = require('../../services/gianhang/gianHangAuthService');
 const GianHangModel = require('../../models/gianhang/gianHangModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const GianHangAuthController = {
     // 1. Đăng ký gian hàng
@@ -14,7 +15,7 @@ const GianHangAuthController = {
             const result = await GianHangAuthService.registerShop(data);
             res.status(201).json({ message: 'Đăng ký gian hàng thành công!', data: result });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không đăng ký được gian hàng.') });
         }
     },
 
@@ -29,7 +30,7 @@ const GianHangAuthController = {
             const result = await GianHangAuthService.loginShop(gh_email, password);
             res.status(200).json(result);
         } catch (error) {
-            res.status(401).json({ message: error.message });
+            res.status(401).json({ message: thongBaoLoi(error, 'Đăng nhập thất bại, vui lòng kiểm tra lại.') });
         }
     },
 
@@ -40,9 +41,11 @@ const GianHangAuthController = {
             if (!shop) {
                 return res.status(404).json({ message: 'Không tìm thấy gian hàng' });
             }
-            res.status(200).json(shop);
+            // Bảo mật: không trả hash mật khẩu về trình duyệt
+            const { gh_hashpass, ...anToan } = shop;
+            res.status(200).json(anToan);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được thông tin gian hàng.') });
         }
     },
 
@@ -73,7 +76,7 @@ const GianHangAuthController = {
             res.status(200).json({ message: 'Cập nhật thành công', data: result });
         } catch (error) {
             console.error("Lỗi cập nhật Profile Shop:", error);
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được thông tin gian hàng.') });
         }
     },
 
@@ -90,7 +93,7 @@ const GianHangAuthController = {
             
             res.status(200).json({ message: 'Đổi mật khẩu thành công!' });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không đổi được mật khẩu.') });
         }
     }
 };

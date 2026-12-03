@@ -1,4 +1,5 @@
 const LichSuModel = require('../../models/quanlykho/lichSuModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const LichSuController = {
   getLichSuKho: async (req, res) => {
@@ -6,7 +7,7 @@ const LichSuController = {
       const data = await LichSuModel.getLichSuKho(req.params.kho_ma);
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được lịch sử kho.') });
     }
   },
 
@@ -25,7 +26,7 @@ const LichSuController = {
       }
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được chi tiết đơn hàng.') });
     }
   },
 };

@@ -1,5 +1,6 @@
 // backend/src/controllers/khachhang/theoDoiShopController.js
 const TheoDoiShopService = require('../../services/khachhang/theoDoiShopService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const TheoDoiShopController = {
   toggleFollow: async (req, res) => {
@@ -9,7 +10,7 @@ const TheoDoiShopController = {
       res.json(result);
     } catch (error) {
       console.error("Lỗi toggleFollow:", error); // Thêm log để dễ debug
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không thực hiện được thao tác theo dõi.') });
     }
   },
 
@@ -20,7 +21,7 @@ const TheoDoiShopController = {
       res.json(result);
     } catch (error) {
       console.error("Lỗi checkStatus:", error); // Thêm log để dễ debug
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không kiểm tra được trạng thái theo dõi.') });
     }
   },
 
@@ -30,7 +31,7 @@ const TheoDoiShopController = {
       res.json(data);
     } catch (error) {
       console.error("Lỗi getFollowedShops:", error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách gian hàng đang theo dõi.') });
     }
   }
 };

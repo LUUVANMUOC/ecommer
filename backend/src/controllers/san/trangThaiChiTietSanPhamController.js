@@ -1,6 +1,7 @@
 const TrangThaiChiTietSanPhamModel = require('../../models/san/trangThaiChiTietSanPhamModel');
 const ChiTietSanPhamModel = require('../../models/gianhang/chiTietSanPhamModel');
 const ThongBaoSanPham = require('../../services/thongbao/thongBaoSanPham');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const TrangThaiChiTietSanPhamController = {
     // ==========================================================
@@ -12,7 +13,7 @@ const TrangThaiChiTietSanPhamController = {
             res.status(200).json(data);
         } catch (error) {
             console.error("Lỗi lấy danh sách trạng thái chi tiết:", error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 
@@ -22,7 +23,7 @@ const TrangThaiChiTietSanPhamController = {
             if (!data) return res.status(404).json({ message: 'Không tìm thấy trạng thái' });
             res.status(200).json(data);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 
@@ -85,7 +86,7 @@ const TrangThaiChiTietSanPhamController = {
             });
         } catch (error) {
             console.error('Lỗi gửi duyệt:', error);
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không gửi duyệt được phân loại.') });
         }
     },
 
@@ -137,7 +138,7 @@ const TrangThaiChiTietSanPhamController = {
             });
         } catch (error) {
             console.error('Lỗi duyệt:', error);
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không duyệt được phân loại.') });
         }
     },
 
@@ -189,7 +190,7 @@ const TrangThaiChiTietSanPhamController = {
             });
         } catch (error) {
             console.error('Lỗi đình chỉ:', error);
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không đình chỉ được phân loại.') });
         }
     },
 
@@ -201,7 +202,7 @@ const TrangThaiChiTietSanPhamController = {
             const data = await TrangThaiChiTietSanPhamModel.getByCtsp(req.params.ctsp_ma);
             res.status(200).json(data);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 
@@ -210,7 +211,7 @@ const TrangThaiChiTietSanPhamController = {
             const data = await TrangThaiChiTietSanPhamModel.getLatestByCtsp(req.params.ctsp_ma);
             res.status(200).json(data);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 
@@ -223,7 +224,7 @@ const TrangThaiChiTietSanPhamController = {
             res.status(200).json(data);
         } catch (error) {
             console.error('Lỗi lấy danh sách chờ duyệt:', error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 
@@ -236,7 +237,7 @@ const TrangThaiChiTietSanPhamController = {
             res.status(200).json(data);
         } catch (error) {
             console.error('Lỗi lấy tất cả sản phẩm:', error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 
@@ -275,7 +276,7 @@ const TrangThaiChiTietSanPhamController = {
             });
         } catch (error) {
             console.error('Lỗi gửi duyệt hàng loạt:', error);
-            res.status(400).json({ message: error.message });
+            res.status(400).json({ message: thongBaoLoi(error, 'Không gửi duyệt hàng loạt được.') });
         }
     },
 
@@ -308,7 +309,7 @@ const TrangThaiChiTietSanPhamController = {
             res.status(200).json(data);
         } catch (error) {
             console.error('Lỗi lấy sản phẩm phân trang:', error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 
@@ -331,7 +332,7 @@ const TrangThaiChiTietSanPhamController = {
             res.status(200).json(data);
         } catch (error) {
             console.error('Lỗi lấy chi tiết sản phẩm (admin):', error);
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu trạng thái sản phẩm.') });
         }
     },
 };

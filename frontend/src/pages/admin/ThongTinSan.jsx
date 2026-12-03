@@ -11,6 +11,7 @@ import {
   BankQRModal,
 } from "../../components/account/BankAccount";
 import { BACKEND_ORIGIN } from "../../config/env";
+import { copyText } from "../../utils/clipboard";
 
 const EMPTY_BANK_FORM = {
   NganHang_Ma: "",
@@ -187,10 +188,13 @@ const ThongTinSan = () => {
     }
   };
 
-  const handleCopyWebhook = () => {
+  const handleCopyWebhook = async () => {
     const webhookUrl = `${BACKEND_ORIGIN}/api/webhook/sepay`;
-    navigator.clipboard.writeText(webhookUrl);
-    showToast("Đã copy Link Webhook!");
+    const ok = await copyText(webhookUrl);
+    showToast(
+      ok ? "Đã copy Link Webhook!" : "Không copy được, link là: " + webhookUrl,
+      ok ? "success" : "error",
+    );
   };
 
   if (loading)

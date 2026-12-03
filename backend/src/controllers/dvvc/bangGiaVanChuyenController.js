@@ -1,5 +1,6 @@
 // backend/src/controllers/dvvc/bangGiaVanChuyenController.js
 const Model = require('../../models/dvvc/bangGiaVanChuyenModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const BangGiaVanChuyenController = {
   getFormData: async (req, res) => {
@@ -11,7 +12,7 @@ const BangGiaVanChuyenController = {
       ]);
       res.json({ khoiLuong, khuVuc, tuyen });
     } catch (error) { 
-      res.status(500).json({ message: error.message }); 
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được dữ liệu bảng giá.') }); 
     }
   },
 
@@ -20,7 +21,7 @@ const BangGiaVanChuyenController = {
       const data = await Model.getBangGia(req.params.dvvc_ma);
       res.json(data);
     } catch (error) { 
-      res.status(500).json({ message: error.message }); 
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được bảng giá vận chuyển.') }); 
     }
   },
 
@@ -29,7 +30,7 @@ const BangGiaVanChuyenController = {
       const data = await Model.updateGia(req.body);
       res.json({ message: 'Cập nhật giá thành công', data });
     } catch (error) { 
-      res.status(400).json({ message: error.message }); 
+      res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được giá vận chuyển.') }); 
     }
   },
 
@@ -48,7 +49,7 @@ const BangGiaVanChuyenController = {
       const data = await Model.createKhoiLuong(dataToSave);
       res.json(data); 
     } catch (err) { 
-      res.status(400).json({ message: err.message }); 
+      res.status(400).json({ message: thongBaoLoi(err, 'Không thêm được mốc khối lượng.') }); 
     }
   },
 
@@ -56,7 +57,7 @@ const BangGiaVanChuyenController = {
     try { 
       res.json(await Model.updateKhoiLuong(req.params.id, req.body)); 
     } catch (err) { 
-      res.status(400).json({ message: err.message }); 
+      res.status(400).json({ message: thongBaoLoi(err, 'Không cập nhật được mốc khối lượng.') }); 
     }
   },
   

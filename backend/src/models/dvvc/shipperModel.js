@@ -42,7 +42,16 @@ const ShipperModel = {
         shipper_gioitinh, shipper_ngaysinh, shipper_diemdanhgiatrungbinh, 
         kho_ma, shipper_hashpass, lsp_ma
       ) VALUES ($1, $2, $3, $4, $5, $6, 0, $7, $8, $9)
-      RETURNING *
+      RETURNING
+        shipper_ma AS "Shipper_Ma",
+        shipper_ten AS "Shipper_Ten",
+        shipper_sdt AS "Shipper_SDT",
+        shipper_hinhanh AS "Shipper_HinhAnh",
+        shipper_gioitinh AS "Shipper_GioiTinh",
+        shipper_ngaysinh AS "Shipper_NgaySinh",
+        shipper_diemdanhgiatrungbinh AS "Shipper_DiemDanhGia",
+        kho_ma AS "Kho_Ma",
+        lsp_ma AS "Lsp_Ma"
     `;
     const values = [
       data.Shipper_Ma,
@@ -67,7 +76,16 @@ const ShipperModel = {
           shipper_ngaysinh = $4, kho_ma = $5,
           shipper_hinhanh = COALESCE($6, shipper_hinhanh)
       WHERE shipper_ma = $7
-      RETURNING *
+      RETURNING
+        shipper_ma AS "Shipper_Ma",
+        shipper_ten AS "Shipper_Ten",
+        shipper_sdt AS "Shipper_SDT",
+        shipper_hinhanh AS "Shipper_HinhAnh",
+        shipper_gioitinh AS "Shipper_GioiTinh",
+        shipper_ngaysinh AS "Shipper_NgaySinh",
+        shipper_diemdanhgiatrungbinh AS "Shipper_DiemDanhGia",
+        kho_ma AS "Kho_Ma",
+        lsp_ma AS "Lsp_Ma"
     `;
     const values = [
       data.Shipper_Ten, data.Shipper_SDT, data.Shipper_GioiTinh, data.Shipper_NgaySinh,

@@ -1,5 +1,6 @@
 const pool = require('../../config/db');
 const SepayPayoutService = require('../../services/quanlykho/sepayPayoutService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const QuanLyDongTienController = {
   // Lấy danh sách ví các Shop
@@ -27,7 +28,7 @@ const QuanLyDongTienController = {
     } catch (error) {
       // 🟢 IN LỖI RA MÀN HÌNH ĐEN NẾU CÂU SQL BỊ SAI
       console.error("❌ Lỗi SQL lấy ví Shop:", error.message); 
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách ví shop.') });
     }
   },
 
@@ -38,7 +39,7 @@ const QuanLyDongTienController = {
       const thanhCong = ketQua.filter(k => k.success).length;
       res.status(200).json({ thanhCong, chiTiet: ketQua });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không thực hiện được chi trả cho shop.') });
     }
   },
   xacNhanDaTra: async (req, res) => {
@@ -80,7 +81,7 @@ const QuanLyDongTienController = {
       res.status(200).json({ message: 'Đã cập nhật trạng thái chi trả thành công!' });
     } catch (error) {
       await client.query('ROLLBACK');
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không cập nhật được trạng thái chi trả.') });
     } finally {
       client.release();
     }

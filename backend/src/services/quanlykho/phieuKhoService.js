@@ -1,4 +1,5 @@
 const PhieuKhoModel = require('../../models/quanlykho/phieuKhoModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const MAX_BATCH = 100;
 
@@ -32,7 +33,7 @@ const xacNhanHangLoat = async (loai, kho_ma, danh_sach, hinhanh, ghichu) => {
       }
       ketQua.push({ pk_ma, ok: true });
     } catch (error) {
-      ketQua.push({ pk_ma, ok: false, ly_do: error.message });
+      ketQua.push({ pk_ma, ok: false, ly_do: thongBaoLoi(error, 'Không xác nhận được phiếu này.') });
     }
   }
 

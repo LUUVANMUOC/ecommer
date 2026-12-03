@@ -3,6 +3,7 @@ const router = express.Router();
 const TatToanController = require('../../controllers/quanlykho/tatToanController');
 const TatToanModel = require('../../models/quanlykho/tatToanModel');
 const pool = require('../../config/db');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 // 1. Route kiểm tra trạng thái (Polling)
 router.get('/trang-thai/:ptt_ma', async (req, res) => {
@@ -52,7 +53,7 @@ router.get('/trang-thai/:ptt_ma', async (req, res) => {
       ds_qr: dsQr,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: thongBaoLoi(error, 'Không kiểm tra được trạng thái tất toán.') });
   }
 });
 
@@ -68,7 +69,7 @@ router.delete('/huy/:ptt_ma', async (req, res) => {
       ...result,
     });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    res.status(400).json({ message: thongBaoLoi(error, 'Không huỷ được đợt tất toán.') });
   }
 });
 

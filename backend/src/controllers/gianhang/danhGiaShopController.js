@@ -1,4 +1,5 @@
 const DanhGiaShopModel = require('../../models/gianhang/danhGiaShopModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const DanhGiaShopController = {
   getDanhSach: async (req, res) => {
@@ -6,7 +7,7 @@ const DanhGiaShopController = {
       const data = await DanhGiaShopModel.getByShop(req.params.gh_ma, req.query);
       res.json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách đánh giá.') });
     }
   },
 
@@ -34,7 +35,7 @@ const DanhGiaShopController = {
       });
       res.json(result);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không gửi được phản hồi đánh giá.') });
     }
   },
 };

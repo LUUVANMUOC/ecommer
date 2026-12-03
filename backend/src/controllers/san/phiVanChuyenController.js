@@ -1,6 +1,7 @@
 // backend/src/controllers/san/phiVanChuyenController.js
 const PhiVanChuyenModel = require('../../models/san/phiVanChuyenModel');
 const PhiVanChuyenThongKeModel = require('../../models/san/phiVanChuyenThongKeModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const PhiVanChuyenController = {
   getAdmin: async (req, res) => {
@@ -8,7 +9,7 @@ const PhiVanChuyenController = {
       const data = await PhiVanChuyenModel.getDanhSachPhiVanChuyen('ADMIN');
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được bảng giá vận chuyển.') });
     }
   },
 
@@ -20,7 +21,7 @@ const PhiVanChuyenController = {
       );
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được bảng giá vận chuyển.') });
     }
   },
 
@@ -29,7 +30,7 @@ const PhiVanChuyenController = {
     try {
       res.status(200).json(await PhiVanChuyenThongKeModel.getDanhMuc());
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh mục thống kê.') });
     }
   },
 
@@ -45,7 +46,7 @@ const PhiVanChuyenController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi tổng quan phí vận chuyển:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được tổng quan phí vận chuyển.') });
     }
   },
 
@@ -66,7 +67,7 @@ const PhiVanChuyenController = {
       res.status(200).json(data);
     } catch (error) {
       console.error('Lỗi danh sách phí vận chuyển:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách phí vận chuyển.') });
     }
   },
 };

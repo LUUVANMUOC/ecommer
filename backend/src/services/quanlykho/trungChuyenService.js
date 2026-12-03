@@ -1,4 +1,5 @@
 const TrungChuyenModel = require('../../models/quanlykho/trungChuyenModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const MAX_BATCH = 100;
 
@@ -49,7 +50,7 @@ const TrungChuyenService = {
         });
         ketQua.push({ dts_ma: item.dts_ma, ok: true });
       } catch (error) {
-        ketQua.push({ dts_ma: item.dts_ma, ok: false, ly_do: error.message });
+        ketQua.push({ dts_ma: item.dts_ma, ok: false, ly_do: thongBaoLoi(error, 'Không gửi trung chuyển được đơn này.') });
       }
     }
 

@@ -2,6 +2,7 @@
 const CaidatSanModel = require('../../models/san/caidatSanModel');
 const KhuvucGiaoDienModel = require('../../models/san/khuvucGiaoDienModel');
 const ThanhPhanGiaoDienModel = require('../../models/san/thanhPhanGiaoDienModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 // Sàn mặc định (có thể override bằng biến môi trường STMDT_MA)
 const STMDT_MA = process.env.STMDT_MA || 'ST00000001';
@@ -38,7 +39,7 @@ const GiaoDienController = {
       });
     } catch (error) {
       console.error('Lỗi lấy giao diện public:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được giao diện.') });
     }
   },
 
@@ -59,7 +60,7 @@ const GiaoDienController = {
       });
     } catch (error) {
       console.error('Lỗi lấy giao diện admin:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được cấu hình giao diện.') });
     }
   },
 
@@ -72,7 +73,7 @@ const GiaoDienController = {
       res.status(200).json(saved);
     } catch (error) {
       console.error('Lỗi lưu cấu hình sàn:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không lưu được cấu hình sàn.') });
     }
   },
 
@@ -84,7 +85,7 @@ const GiaoDienController = {
       const data = await KhuvucGiaoDienModel.getAll(STMDT_MA, false);
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách khu vực.') });
     }
   },
 
@@ -110,7 +111,7 @@ const GiaoDienController = {
       res.status(201).json(created);
     } catch (error) {
       console.error('Lỗi thêm khu vực:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không thêm được khu vực.') });
     }
   },
 
@@ -131,7 +132,7 @@ const GiaoDienController = {
       res.status(200).json(updated);
     } catch (error) {
       console.error('Lỗi cập nhật khu vực:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không cập nhật được khu vực.') });
     }
   },
 
@@ -144,7 +145,7 @@ const GiaoDienController = {
       res.status(200).json({ message: 'Đã xóa khu vực.', data: deleted });
     } catch (error) {
       console.error('Lỗi xóa khu vực:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không xóa được khu vực.') });
     }
   },
 
@@ -159,7 +160,7 @@ const GiaoDienController = {
 
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách thành phần.') });
     }
   },
 
@@ -180,7 +181,7 @@ const GiaoDienController = {
       res.status(201).json(created);
     } catch (error) {
       console.error('Lỗi thêm thành phần:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không thêm được thành phần giao diện.') });
     }
   },
 
@@ -196,7 +197,7 @@ const GiaoDienController = {
       res.status(200).json(updated);
     } catch (error) {
       console.error('Lỗi cập nhật thành phần:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không cập nhật được thành phần giao diện.') });
     }
   },
 
@@ -209,7 +210,7 @@ const GiaoDienController = {
       res.status(200).json({ message: 'Đã xóa thành phần.', data: deleted });
     } catch (error) {
       console.error('Lỗi xóa thành phần:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không xóa được thành phần giao diện.') });
     }
   },
 
@@ -238,7 +239,7 @@ const GiaoDienController = {
       res.status(200).json({ message: 'Đã lưu thứ tự.' });
     } catch (error) {
       console.error('Lỗi sắp xếp:', error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không lưu được thứ tự.') });
     }
   },
 
@@ -256,7 +257,7 @@ const GiaoDienController = {
         filename: req.file.filename,
       });
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải lên được ảnh.') });
     }
   },
 };

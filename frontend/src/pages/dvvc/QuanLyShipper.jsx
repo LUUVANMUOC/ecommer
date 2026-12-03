@@ -6,6 +6,7 @@ import khoService from "../../services/dvvc/dvvcKhoService";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import Avatar from "../../components/common/Avatar";
 import useLoaiShipper from "../../hooks/useLoaiShipper";
+import { copyText } from "../../utils/clipboard";
 
 const EMPTY_FORM = {
   Shipper_Ma: "",
@@ -192,6 +193,11 @@ const QuanLyShipper = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!isEditing && khoList.length === 0)
+      return showToast(
+        "Đơn vị vận chuyển chưa có kho hàng nào. Vui lòng tạo kho trước.",
+        "error",
+      );
     if (!formData.Kho_Ma) return showToast("Vui lòng chọn Kho hàng!", "error");
     if (!isEditing && !formData.Lsp_Ma)
       return showToast("Vui lòng chọn Loại Shipper!", "error");
@@ -236,9 +242,10 @@ const QuanLyShipper = () => {
     }
   };
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    showToast("Đã copy!");
+  const copyToClipboard = async (text) => {
+    if (!text) return;
+    const ok = await copyText(text);
+    showToast(ok ? "Đã copy!" : `Không copy được: ${text}`, ok ? "success" : "error");
   };
 
   if (loading)
@@ -604,6 +611,17 @@ const QuanLyShipper = () => {
                   </span>{" "}
                   Chọn Kho Quản Lý
                 </p>
+                {khoList.length === 0 && (
+                  <div className="flex items-start gap-2 rounded-lg border border-[#F0C4AE] bg-[#FBEDE4] px-3 py-2 text-sm text-[#8A3B12]">
+                    <span className="material-symbols-outlined text-[18px]">
+                      warning
+                    </span>
+                    <span>
+                      Đơn vị vận chuyển của bạn <b>chưa có kho hàng nào</b>. Vui
+                      lòng tạo kho trước rồi mới thêm shipper.
+                    </span>
+                  </div>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <select
                     value={formFilterTinh}
@@ -667,7 +685,7 @@ const QuanLyShipper = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || (!isEditing && khoList.length === 0)}
                   className="px-8 py-2.5 bg-[#2563EB] text-white rounded-xl font-bold hover:bg-[#1D4ED8] disabled:bg-gray-400"
                 >
                   {saving

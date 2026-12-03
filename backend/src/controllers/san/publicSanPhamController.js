@@ -1,6 +1,7 @@
 // backend/src/controllers/san/publicSanPhamController.js
 const PublicSanPhamModel = require('../../models/san/publicSanPhamModel');
 const AISearchService = require('../../services/san/aiSearchService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const PublicSanPhamController = {
   // Hàm này giờ đảm nhận cả việc Lấy danh sách và Tìm kiếm (Deep Search)
@@ -16,7 +17,7 @@ const PublicSanPhamController = {
       });
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách sản phẩm.') });
     }
   },
 
@@ -48,7 +49,7 @@ const PublicSanPhamController = {
         const data = await PublicSanPhamModel.getAllActive({ page, limit, brand, sort });
         return res.status(200).json({ ...data, ai: null });
       } catch (error) {
-        return res.status(500).json({ message: error.message });
+        return res.status(500).json({ message: thongBaoLoi(error, 'Không tìm kiếm được sản phẩm.') });
       }
     }
 
@@ -117,7 +118,7 @@ const PublicSanPhamController = {
           : null,
       });
     } catch (error) {
-      return res.status(500).json({ message: error.message });
+      return res.status(500).json({ message: thongBaoLoi(error, 'Không tìm kiếm được sản phẩm.') });
     }
   },
 
@@ -127,7 +128,7 @@ const PublicSanPhamController = {
       if (!data) return res.status(404).json({ message: "Sản phẩm không tồn tại." });
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được chi tiết sản phẩm.') });
     }
   },
 
@@ -139,7 +140,7 @@ const PublicSanPhamController = {
       res.status(200).json(result);
     } catch (error) {
       console.error("Lỗi Like sản phẩm:", error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không lưu được lượt thích sản phẩm.') });
     }
   },
 
@@ -153,7 +154,7 @@ const PublicSanPhamController = {
       res.status(200).json({ message: "Đã ghi nhận lượt xem." });
     } catch (error) {
       console.error("Lỗi ghi nhận view:", error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không ghi nhận được lượt xem.') });
     }
   },
 
@@ -163,7 +164,7 @@ const PublicSanPhamController = {
       res.status(200).json(data);
     } catch (error) {
       console.error("Lỗi lấy lịch sử xem:", error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được lịch sử xem sản phẩm.') });
     }
   },
 
@@ -184,7 +185,7 @@ const PublicSanPhamController = {
 
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được sản phẩm của gian hàng.') });
     }
   },
 
@@ -204,7 +205,7 @@ const PublicSanPhamController = {
       res.status(200).json(data);
     } catch (error) {
       console.error("Lỗi lấy đánh giá sản phẩm:", error);
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được đánh giá sản phẩm.') });
     }
   },
 };

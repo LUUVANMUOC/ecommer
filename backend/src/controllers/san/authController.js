@@ -1,5 +1,6 @@
 //Nhận Request, Trả Response
 const AuthService = require('../../services/san/authService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const AuthController = {
     // Xử lý API Đăng ký
@@ -11,11 +12,9 @@ const AuthController = {
                 data: result
             });
         } catch (error) {
-            // Bắt lỗi constraint từ PostgreSQL (ví dụ: sai định dạng email regex, SĐT quá dài)
-            if (error.code === '23514') { 
-                return res.status(400).json({ message: 'Dữ liệu không hợp lệ (Sai định dạng email hoặc số điện thoại).' });
-            }
-            res.status(400).json({ message: error.message });
+            res.status(400).json({
+                message: thongBaoLoi(error, 'Không đăng ký được tài khoản Sàn.'),
+            });
         }
     },
 
@@ -31,7 +30,7 @@ const AuthController = {
             const result = await AuthService.loginSan(STMDT_Email, password);
             res.status(200).json(result);
         } catch (error) {
-            res.status(401).json({ message: error.message });
+            res.status(401).json({ message: thongBaoLoi(error, 'Đăng nhập thất bại, vui lòng kiểm tra lại.') });
         }
     }
 };

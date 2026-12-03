@@ -1,4 +1,5 @@
 const QLKShipperService = require('../../services/quanlykho/shipperService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const QLKShipperController = {
   // GET /api/quan-ly-kho/shipper/:kho_ma
@@ -7,7 +8,7 @@ const QLKShipperController = {
       const data = await QLKShipperService.getAllByKho(req.params.kho_ma);
       res.status(200).json(data);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: thongBaoLoi(error, 'Không tải được danh sách shipper.') });
     }
   },
 
@@ -25,7 +26,7 @@ const QLKShipperController = {
         data: result,
       });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không thêm được shipper.') });
     }
   },
 
@@ -41,7 +42,7 @@ const QLKShipperController = {
       );
       res.status(200).json({ message: 'Cập nhật thành công!', data: result });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không cập nhật được shipper.') });
     }
   },
 
@@ -52,7 +53,7 @@ const QLKShipperController = {
       await QLKShipperService.delete(req.params.shipper_ma, kho_ma);
       res.status(200).json({ message: 'Xóa thành công!' });
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: thongBaoLoi(error, 'Không xóa được shipper.') });
     }
   },
 };

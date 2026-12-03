@@ -1,4 +1,5 @@
 const QLKPhanCongModel = require('../../models/quanlykho/phanCongModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const MAX_BATCH = 100;
 
@@ -40,7 +41,7 @@ const QLKPhanCongService = {
             : { dts_ma, ok: false, ly_do: "Đơn đã được phân công hoặc không còn chờ lấy hàng" }
         );
       } catch (error) {
-        ketQua.push({ dts_ma, ok: false, ly_do: error.message });
+        ketQua.push({ dts_ma, ok: false, ly_do: thongBaoLoi(error, 'Không phân công được đơn này.') });
       }
     }
 

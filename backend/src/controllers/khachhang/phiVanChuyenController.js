@@ -1,4 +1,5 @@
 const PhiVanChuyenService = require('../../services/khachhang/phiVanChuyenService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const PhiVanChuyenController = {
     calculateFee: async (req, res) => {
@@ -27,7 +28,7 @@ const PhiVanChuyenController = {
                 });
             }
 
-            res.status(500).json({ message: error.message });
+            res.status(500).json({ message: thongBaoLoi(error, 'Không tính được phí vận chuyển.') });
         }
     }
 };

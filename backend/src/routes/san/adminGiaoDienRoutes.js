@@ -5,6 +5,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const GiaoDienController = require('../../controllers/san/giaoDienController');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const uploadDir = path.join(__dirname, '../../../public/uploads/giaodien');
 if (!fs.existsSync(uploadDir)) {
@@ -53,7 +54,9 @@ router.post('/upload', uploadImage.single('image'), GiaoDienController.uploadIma
 // Upload PDF (dùng cho mục liên kết: Điều khoản, Chính sách...)
 router.post('/upload-file', (req, res, next) => {
   uploadPdf.single('file')(req, res, (err) => {
-    if (err) return res.status(400).json({ message: err.message });
+    if (err) {
+      return res.status(400).json({ message: thongBaoLoi(err, 'Tệp tải lên không hợp lệ.') });
+    }
     return GiaoDienController.uploadImage(req, res, next);
   });
 });

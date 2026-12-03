@@ -11,6 +11,7 @@ import ChiTietLichSu from "../pages/quanlykho/ChiTietLichSu";
 import ThuTienShipper from "../pages/quanlykho/ThuTienShipper";
 import TatToan from "../pages/quanlykho/TatToan";
 import HopThuThongBao from "../pages/common/HopThuThongBao";
+import NotFound from "../pages/NotFound";
 
 // Import file mới thay thế NhapKhoChoXacNhan
 import QuanLyPhieuKho from "../pages/quanlykho/QuanLyPhieuKho";
@@ -54,6 +55,9 @@ const QuanLyKhoRoutes = () => {
           <Route path="phieu-kho" element={<QuanLyPhieuKho />} />
           <Route path="phieu-kho/lich-su" element={<LichSuPhieuKho />} />
           <Route path="phieu-kho/:pk_ma" element={<ChiTietPhieuKho />} />
+
+          {/* Sub-path không tồn tại -> trang 404 thay vì trang trắng */}
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Route>
     </Routes>

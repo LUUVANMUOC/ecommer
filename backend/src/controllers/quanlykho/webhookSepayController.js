@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const pool = require('../../config/db');
 const TatToanModel = require('../../models/quanlykho/tatToanModel');
 const { decrypt } = require('../../config/secretCrypto');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 // Chống replay: request cũ hơn 5 phút bị từ chối (đúng khuyến nghị của SePay)
 const MAX_LECH_GIAY = 300;
@@ -95,7 +96,7 @@ const WebhookSepayController = {
       return res.status(200).json({ success: true, ...result });
     } catch (error) {
       console.error(`❌ Lỗi xử lý webhook Sàn:`, error);
-      return res.status(500).json({ success: false, message: error.message });
+      return res.status(500).json({ success: false, message: thongBaoLoi(error, 'Lỗi máy chủ khi xử lý webhook.') });
     }
   },
 
@@ -143,7 +144,7 @@ const WebhookSepayController = {
       return res.status(200).json({ success: true, ...result });
     } catch (error) {
       console.error(`❌ Lỗi xử lý webhook Shop:`, error);
-      return res.status(500).json({ success: false, message: error.message });
+      return res.status(500).json({ success: false, message: thongBaoLoi(error, 'Lỗi máy chủ khi xử lý webhook.') });
     }
   },
 
@@ -187,7 +188,7 @@ const WebhookSepayController = {
       return res.status(200).json({ success: true, ...result });
     } catch (error) {
       console.error(`❌ Lỗi xử lý webhook ĐVVC ${req.params?.dvvc_ma}:`, error);
-      return res.status(500).json({ success: false, message: error.message });
+      return res.status(500).json({ success: false, message: thongBaoLoi(error, 'Lỗi máy chủ khi xử lý webhook.') });
     }
   },
 };

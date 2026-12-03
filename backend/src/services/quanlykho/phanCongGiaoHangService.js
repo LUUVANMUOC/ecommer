@@ -1,4 +1,5 @@
 const PhanCongGiaoHangModel = require('../../models/quanlykho/phanCongGiaoHangModel');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const MAX_BATCH = 100;
 
@@ -34,7 +35,7 @@ const PhanCongGiaoHangService = {
         await PhanCongGiaoHangModel.phanCongGiaoHang(dts_ma, shipper_ma);
         ketQua.push({ dts_ma, ok: true });
       } catch (error) {
-        ketQua.push({ dts_ma, ok: false, ly_do: error.message });
+        ketQua.push({ dts_ma, ok: false, ly_do: thongBaoLoi(error, 'Không phân công được đơn này.') });
       }
     }
 

@@ -1,4 +1,5 @@
 const QuanLyKhoAuthService = require('../../services/quanlykho/authService');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 const QuanLyKhoAuthController = {
     login: async (req, res) => {
@@ -10,7 +11,7 @@ const QuanLyKhoAuthController = {
             const result = await QuanLyKhoAuthService.loginKho(kho_ma, password);
             res.status(200).json(result);
         } catch (error) {
-            res.status(401).json({ message: error.message });
+            res.status(401).json({ message: thongBaoLoi(error, 'Đăng nhập thất bại, vui lòng kiểm tra lại.') });
         }
     }
 };

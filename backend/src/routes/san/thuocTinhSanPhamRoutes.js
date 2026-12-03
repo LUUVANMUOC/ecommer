@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs'); 
 const ThuocTinhSanPhamController = require('../../controllers/san/thuocTinhSanPhamController');
+const { thongBaoLoi } = require('../../utils/loiValidation');
 
 // Lùi 3 cấp từ src/routes/san
 const uploadDir = path.join(__dirname, '../../../public/uploads/attributes'); 
@@ -37,10 +38,8 @@ const upload = multer({
 const uploadSingle = (req, res, next) => {
     const uploadMiddleware = upload.single('icon'); 
     uploadMiddleware(req, res, function (err) {
-        if (err instanceof multer.MulterError) {
-            return res.status(400).json({ message: `Lỗi upload: ${err.message}` });
-        } else if (err) {
-            return res.status(400).json({ message: err.message });
+        if (err) {
+            return res.status(400).json({ message: thongBaoLoi(err, 'Tệp tải lên không hợp lệ.') });
         }
         next();
     });

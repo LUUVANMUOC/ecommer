@@ -4,6 +4,7 @@ import qlkShipperService from "../../services/quanlykho/shipperService";
 import ToastNotification from "../../components/common/Crud/ToastNotification";
 import Avatar from "../../components/common/Avatar";
 import useLoaiShipper from "../../hooks/useLoaiShipper";
+import { copyText } from "../../utils/clipboard";
 
 const EMPTY_FORM = {
   Shipper_Ma: "",
@@ -164,9 +165,10 @@ const QuanLyShipper = () => {
     }
   };
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    showToast("Đã copy!");
+  const copyToClipboard = async (text) => {
+    if (!text) return;
+    const ok = await copyText(text);
+    showToast(ok ? "Đã copy!" : `Không copy được: ${text}`, ok ? "success" : "error");
   };
 
   if (loading)
