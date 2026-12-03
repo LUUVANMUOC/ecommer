@@ -552,7 +552,7 @@ const ThongTinCaNhan = () => {
             <span className="material-symbols-outlined text-3xl">
               storefront
             </span>{" "}
-            CT255 Shop
+            CT285 Shop
           </a>
           <div className="text-sm font-semibold text-[#0F172A]">
             {user?.kh_ten}

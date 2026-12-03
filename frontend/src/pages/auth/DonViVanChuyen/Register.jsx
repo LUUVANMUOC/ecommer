@@ -70,9 +70,9 @@ const DVVCRegister = () => {
       icon="local_shipping"
       eyebrow="Đơn vị vận chuyển"
       title="Tạo đơn vị vận chuyển mới"
-      subtitle="Bắt đầu vận chuyển cùng CT255"
+      subtitle="Bắt đầu vận chuyển cùng CT285"
       panelTitle="Mở rộng mạng lưới giao nhận của bạn"
-      panelDesc="Trở thành đối tác vận chuyển của CT255 để tiếp cận lượng đơn hàng lớn mỗi ngày và quản lý toàn bộ quy trình giao nhận tập trung."
+      panelDesc="Trở thành đối tác vận chuyển của CT285 để tiếp cận lượng đơn hàng lớn mỗi ngày và quản lý toàn bộ quy trình giao nhận tập trung."
       panelPoints={[
         { icon: "handshake", text: "Kết nối trực tiếp với gian hàng trên sàn" },
         { icon: "dashboard", text: "Bảng điều khiển vận đơn chuyên nghiệp" },

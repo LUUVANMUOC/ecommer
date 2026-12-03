@@ -6,14 +6,14 @@ import giaoDienService from "../services/san/giaoDienService";
 
 const FALLBACK = {
   cai_dat: {
-    cds_ten_hien_thi: "CT255 Shop",
+    cds_ten_hien_thi: "CT285 Shop",
     cds_khau_hieu: "Sàn thương mại điện tử hiện đại",
     cds_logo: "",
     cds_favicon: "",
     cds_hotline: "0798239093",
     cds_email: "muocb230376@student.ctu.edu.vn",
     cds_dia_chi: "Cần Thơ, Việt Nam",
-    cds_ban_quyen: "© 2026 CT255. Bảo lưu mọi quyền.",
+    cds_ban_quyen: "© 2026 CT285. Bảo lưu mọi quyền.",
     cds_kieu_header: "logo_trai",
     cds_header_dinh: true,
     cds_hien_header: true,
@@ -54,8 +54,8 @@ const FALLBACK = {
     {
       kvg_ma: "fallback-footer-1",
       kvg_vitri: "footer",
-      kvg_ten: "Về CT255",
-      kvg_tieude: "Về CT255",
+      kvg_ten: "Về CT285",
+      kvg_tieude: "Về CT285",
       kvg_kieubocuc: "doan_text",
       kvg_thutu: 1,
       kvg_hienthi: true,
@@ -63,7 +63,7 @@ const FALLBACK = {
         {
           tpg_ma: "fallback-f1",
           tpg_loai: "text",
-          tpg_tieude: "CT255 Shop",
+          tpg_tieude: "CT285 Shop",
           tpg_noidung: "Sàn TMĐT kết nối người mua và người bán.",
         },
       ],

@@ -119,7 +119,7 @@ const Home = () => {
             <h1 className="text-[clamp(2rem,5vw,4.5rem)] leading-tight font-bold text-on-background tracking-tight mb-4 sm:mb-5 break-words max-w-full">
               Sàn thương mại điện tử{" "}
               <span className="bg-gradient-to-r from-primary via-secondary to-tertiary bg-clip-text text-transparent">
-                CT255
+                CT285
               </span>
             </h1>
 

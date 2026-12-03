@@ -115,7 +115,7 @@ const ShopRegister = () => {
       icon="storefront"
       eyebrow="Kênh người bán"
       title="Tạo gian hàng mới"
-      subtitle="Bắt đầu kinh doanh cùng CT255"
+      subtitle="Bắt đầu kinh doanh cùng CT285"
       panelTitle="Gian hàng của bạn, khách hàng của bạn"
       panelDesc="Chỉ mất vài phút để mở gian hàng. Sau khi đăng ký, bạn có thể đăng sản phẩm, thiết lập địa chỉ lấy hàng và bắt đầu bán ngay."
       panelPoints={[
@@ -289,7 +289,7 @@ const ShopRegister = () => {
           </AuthSubmit>
           <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
             Bằng việc đăng ký, bạn đồng ý tuân thủ chính sách bán hàng của
-            CT255.
+            CT285.
           </p>
         </div>
       </form>

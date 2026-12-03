@@ -272,7 +272,7 @@ const KhachHangRegister = () => {
             Đăng ký tài khoản
           </AuthSubmit>
           <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
-            Bằng việc đăng ký, bạn đồng ý với điều khoản sử dụng của CT255.
+            Bằng việc đăng ký, bạn đồng ý với điều khoản sử dụng của CT285.
           </p>
         </div>
       </form>

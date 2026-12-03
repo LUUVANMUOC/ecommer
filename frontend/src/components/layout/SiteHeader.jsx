@@ -126,7 +126,7 @@ const SiteHeader = ({
       )}
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-base font-bold text-[#2563EB] sm:text-xl">
-          {caiDat.cds_ten_hien_thi || "CT255 Shop"}
+          {caiDat.cds_ten_hien_thi || "CT285 Shop"}
         </span>
         {caiDat.cds_khau_hieu && (
           <span className="hidden text-[11px] font-medium text-[#64748B] sm:block">

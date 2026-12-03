@@ -169,7 +169,7 @@ const GioHang = () => {
             <span className="material-symbols-outlined text-3xl">
               storefront
             </span>{" "}
-            CT255 Shop
+            CT285 Shop
           </Link>
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 overflow-hidden rounded-full border border-[#E2E8F0] bg-[#F8FAFC]">

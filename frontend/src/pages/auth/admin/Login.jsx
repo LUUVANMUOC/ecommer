@@ -39,7 +39,7 @@ const AdminLogin = () => {
       icon="admin_panel_settings"
       eyebrow="Khu vực quản trị"
       title="Đăng nhập quản trị"
-      subtitle="Hệ thống quản lý Sàn Thương mại điện tử CT255"
+      subtitle="Hệ thống quản lý Sàn Thương mại điện tử CT285"
       panelTitle="Trung tâm điều hành toàn sàn"
       panelDesc="Kiểm soát người dùng, gian hàng, đối tác vận chuyển và toàn bộ hoạt động kinh doanh trên sàn trong một màn hình duy nhất."
       panelPoints={[

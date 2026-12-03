@@ -48,7 +48,7 @@ const SiteFooter = ({
       )}
       <span className="leading-tight">
         <span className="block text-lg font-bold text-[#2563EB]">
-          {caiDat.cds_ten_hien_thi || "CT255 Shop"}
+          {caiDat.cds_ten_hien_thi || "CT285 Shop"}
         </span>
         {caiDat.cds_khau_hieu && (
           <span className="block text-[11px] text-[#64748B]">
@@ -138,13 +138,13 @@ const SiteFooter = ({
         <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-[#F1F5F9] pt-5 text-xs text-[#94A3B8] md:flex-row">
           <span>
             {caiDat.cds_ban_quyen ||
-              `© ${new Date().getFullYear()} CT255. Bảo lưu mọi quyền.`}
+              `© ${new Date().getFullYear()} CT285. Bảo lưu mọi quyền.`}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="material-symbols-outlined text-[14px]">
               verified
             </span>
-            Sàn thương mại điện tử CT255
+            Sàn thương mại điện tử CT285
           </span>
         </div>
       </div>

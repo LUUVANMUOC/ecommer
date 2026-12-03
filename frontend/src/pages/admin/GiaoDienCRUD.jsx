@@ -70,7 +70,7 @@ const LOAI_LABEL = Object.fromEntries(
 );
 
 const DEFAULT_CAI_DAT = {
-  cds_ten_hien_thi: "CT255 Shop",
+  cds_ten_hien_thi: "CT285 Shop",
   cds_khau_hieu: "",
   cds_logo: "",
   cds_favicon: "",
@@ -840,7 +840,7 @@ const GiaoDienCRUD = () => {
             value={form.cds_ten_hien_thi}
             onChange={(e) => setFormField("cds_ten_hien_thi", e.target.value)}
             className={inputClass}
-            placeholder="CT255 Shop"
+            placeholder="CT285 Shop"
           />
         </Field>
 
@@ -870,7 +870,7 @@ const GiaoDienCRUD = () => {
             value={form.cds_email}
             onChange={(e) => setFormField("cds_email", e.target.value)}
             className={inputClass}
-            placeholder="hotro@ct255.vn"
+            placeholder="hotro@ct285.vn"
           />
         </Field>
 
@@ -890,7 +890,7 @@ const GiaoDienCRUD = () => {
             value={form.cds_ban_quyen}
             onChange={(e) => setFormField("cds_ban_quyen", e.target.value)}
             className={inputClass}
-            placeholder="© 2026 CT255. Bảo lưu mọi quyền."
+            placeholder="© 2026 CT285. Bảo lưu mọi quyền."
           />
         </Field>
 

@@ -41,7 +41,7 @@ const AuthShell = ({
             </span>
           </span>
           <div className="leading-tight">
-            <p className="text-sm font-bold tracking-wide">CT255</p>
+            <p className="text-sm font-bold tracking-wide">CT285</p>
             <p className="text-xs text-white/70">Sàn thương mại điện tử</p>
           </div>
         </div>
@@ -78,7 +78,7 @@ const AuthShell = ({
         </div>
 
         <p className="relative text-xs text-white/60">
-          © 2026 CT255 · Nền tảng thương mại điện tử
+          © 2026 CT285 · Nền tảng thương mại điện tử
         </p>
       </aside>
 

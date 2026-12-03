@@ -684,7 +684,7 @@ const ChiTietSanPhamKhachHang = () => {
             <span className="material-symbols-outlined text-3xl">
               storefront
             </span>{" "}
-            CT255 Shop
+            CT285 Shop
           </Link>
           <div className="flex items-center gap-5 text-sm font-semibold">
             <Link
